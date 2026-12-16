@@ -6543,6 +6543,13 @@ function goLevel(n, opt) {
     const o = scene.getObjectByName(nm);
     if (o) o.visible = realOn;
   });
+  /* v22b：中心村名/区块名标注与场所核对层挂 scene 根部，须随层级显隐——
+     L2/L3 恢复 v0 干净底座（v0 的 L3 无任何地名/POI 标注），L1 按图层开关显示 */
+  const sceneLabelMap = { centerNameLabels: 'L1_CENTER_LABEL', poiCheckLayer: 'L1_POI_CHECK' };
+  Object.keys(sceneLabelMap).forEach(function (nm) {
+    const o = scene.getObjectByName(nm);
+    if (o) o.visible = realOn && isLayerSwitchOn(sceneLabelMap[nm]);
+  });
   glowFill.visible = realOn;
   glowPlane.visible = realOn;
   v0Grid.visible = !realOn;
