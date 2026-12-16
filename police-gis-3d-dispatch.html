@@ -1760,21 +1760,15 @@ function getCamProfile(d) {
   return profile;
 }
 
-/* ---------- 警情散点 ---------- */
+/* ---------- 警情散点：地图保持 68 个，坐标在 buildAlarms 中按扩展后开发区边界均匀分散 ---------- */
 DATA.alarms = [];
 (function generateAlarms() {
   const rnd = mulberry32(1234567);
-  const coms = DATA.communities;
-  for (let i = 0; i < 168; i++) {
-    const c = coms[Math.floor(rnd() * coms.length)];
-    const a = rnd() * PI2;
-    const r = Math.pow(rnd(), 0.65);
+  for (let i = 0; i < 68; i++) {
     DATA.alarms.push({
       alarmCode: 'ALM' + String(i + 1).padStart(4, '0'),
       alarmType: ['求助', '纠纷', '咨询', '其他'][Math.floor(rnd() * 4)],
-      x: c.cx + Math.cos(a) * c.rx * r * 1.15,
-      z: c.cz + Math.sin(a) * c.rz * r * 1.15,
-      density: 0.2 + rnd() * 0.8
+      x: 0, z: 0, density: 0.2 + rnd() * 0.8
     });
   }
 })();
@@ -1784,7 +1778,7 @@ DATA.alarms = [];
 /* ---------- 图层字典 ---------- */
 DATA.layers = [
   { layerCode: 'L1_ROAD', layerName: '基础地理与路网', level: 1, source: 'GIS 一张图', refresh: '静态', group: 'L1' },
-  { layerCode: 'L1_BOUNDARY', layerName: '开发区真实边界', level: 1, source: '自然资源部四至公告', refresh: '静态', group: 'L1' },
+  { layerCode: 'L1_BOUNDARY', layerName: '开发区工作边界', level: 1, source: '规划范围演示', refresh: '静态', group: 'L1' },
   { layerCode: 'L1_CENTER_LABEL', layerName: '中心地名标注(村/区块/路名)', level: 1, source: '高德POI实测', refresh: '静态', group: 'L1' },
   { layerCode: 'L1_POI_CHECK', layerName: '主要场所核对(医院/学校/政府)', level: 1, source: '高德PlaceSearch', refresh: '静态', group: 'L1' },
   { layerCode: 'L1_COMMUNITY', layerName: '社区与村街板块', level: 1, source: 'GIS 一张图', refresh: '静态', group: 'L1' },
@@ -2217,7 +2211,7 @@ function isLayerSwitchOn(code) {
     /* v22 修正：默认关闭白名单只约束 L1 图层（派出所/社区村街开，其余关）；
        L2/L3 图层不受影响，保持 v0 行为默认全开，否则下钻后楼栋/底板会被隐藏 */
     layerSwitchOn[code] = code.indexOf('L1_') === 0
-      ? ['L1_ROAD', 'L1_BOUNDARY', 'L1_STATION', 'L1_COMMUNITY'].indexOf(code) >= 0
+      ? ['L1_ROAD', 'L1_BOUNDARY', 'L1_STATION', 'L1_COMMUNITY', 'L1_EMERGENCY'].indexOf(code) >= 0
       : true;
   }
   return layerSwitchOn[code];
@@ -2282,38 +2276,20 @@ centerLoader.load(CENTER_TEX,function(tex){
    与外围二维底图共用同一套坐标映射，仅落在外围区域，中心3D板块不受影响
    已按要求移除 v12 的片区暖金标签及其半透明圆盘/圆环 */
 (function addOuterPlaceLabels(){
-  const BLOCKS = [
-    { n:'廊坊主城区', lng:116.710667, lat:39.523430 }, { n:'万庄镇', lng:116.592614, lat:39.578141 },
-    { n:'九州镇', lng:116.590175, lat:39.508306 }, { n:'北旺镇', lng:116.769839, lat:39.517445 },
-    { n:'杨税务镇', lng:116.681556, lat:39.465017 }, { n:'落垡镇', lng:116.802249, lat:39.419891 },
-    { n:'安平镇', lng:116.900977, lat:39.704905 }, { n:'廊坊站', lng:116.708928, lat:39.509063 },
-    { n:'中国人民警察大学', lng:116.657486, lat:39.532487 }, { n:'廊坊师范学院', lng:116.674244, lat:39.526811 },
-    { n:'北华航天工业学院', lng:116.732577, lat:39.527763 }
+  const REGIONS = [
+    { n:'广阳区', lng:116.660000, lat:39.585000 },
+    { n:'安次区', lng:116.666505, lat:39.505050 },
+    { n:'廊坊主城区', lng:116.710667, lat:39.523430 },
+    { n:'科技谷片区', lng:116.668540, lat:39.590434 },
+    { n:'廊坊经开区', lng:116.757526, lat:39.567958 }
   ];
-  const VILLAGES = [
-    { n:'北甸村', lng:116.660411, lat:39.559492 }, { n:'麦洼村', lng:116.708784, lat:39.500520 },
-    { n:'西张务村', lng:116.697979, lat:39.477542 }, { n:'大王务村', lng:116.722754, lat:39.445849 },
-    { n:'龙河', lng:116.674058, lat:39.498777 }
-  ];
-  function geo(lng,lat){return {x:2575.48*lng-300702.21,z:-1922.80*lat+76114.88};}
-  const grp = new THREE.Group(); grp.name='outerPlaceLabels';
-  BLOCKS.forEach(function(p){
-    const q=geo(p.lng,p.lat);
-    const sp=makeLabel(p.n,{fontSize:30,color:'#ffe6bf',bg:'rgba(58,40,14,0.82)',border:'rgba(230,180,100,0.55)',height:6.4,weight:700});
-    sp.position.set(q.x,0.55,q.z); sp.name=p.n; sp.userData.baseScale=sp.scale.clone(); sp.userData.labelType='block'; grp.add(sp);
+  const grp = new THREE.Group(); grp.name = 'outerPlaceLabels';
+  REGIONS.forEach(function (p) {
+    const x = 2575.48 * p.lng - 300702.21, z = -1922.80 * p.lat + 76114.88;
+    const sp = makeLabel(p.n, { fontSize: 20, color: '#d6f4ff', bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)', height: 3.4, weight: 600, padX: 10, padY: 6 });
+    sp.position.set(x, 0.55, z); sp.name = p.n; sp.userData.baseScale = sp.scale.clone(); sp.userData.labelType = 'block'; grp.add(sp);
   });
-  VILLAGES.forEach(function(p){
-    const q=geo(p.lng,p.lat);
-    const sp=makeLabel(p.n,{fontSize:25,color:'#c8ecff',bg:'rgba(6,28,48,0.82)',border:'rgba(86,180,228,0.5)',height:5.6,weight:500});
-    sp.position.set(q.x,0.45,q.z); sp.name=p.n; sp.userData.baseScale=sp.scale.clone(); sp.userData.labelType='block'; grp.add(sp);
-  });
-  DATA.roads.filter(function(r){return r.level==='main';}).forEach(function(r){
-    const outside=r.points.filter(function(p){return p[0]<-235||p[0]>115||p[1]<-75||p[1]>102;});
-    const p=outside.length?outside[Math.floor(outside.length/2)]:r.points[Math.floor(r.points.length/2)];
-    const sp=makeLabel(r.roadName,{fontSize:23,color:'#ffd9a0',chip:true,height:4.8,weight:600});
-    sp.position.set(p[0],0.3,p[1]); sp.name=r.roadName; sp.userData.baseScale=sp.scale.clone(); sp.userData.labelType='road'; grp.add(sp);
-  });
-  scene.add(grp); window.__outerLabelsReady=true; window.__outerLabelGroup=grp;
+  scene.add(grp); window.__outerLabelsReady = true; window.__outerLabelGroup = grp;
 })();
 
 /* v19 中心地名标注（村名 + 代表区块名）：默认隐藏，与路名同属「中心地名标注」图层 */
@@ -2672,10 +2648,9 @@ function buildCommunities() {
     pickables.push(mesh);
 
     const lb = makeLabel(c.communityName, {
-      height: 5.2, fontSize: 40,
-      color: isVillage ? '#a9e8ff' : '#d6f4ff',
-      bg: 'rgba(7,28,56,0.80)',
-      border: isVillage ? 'rgba(70,170,230,0.40)' : 'rgba(90,220,255,0.55)'
+      height: 3.4, fontSize: 20, weight: 600,
+      color: '#d6f4ff', bg: 'rgba(6,26,50,0.84)',
+      border: 'rgba(110,190,230,0.45)', padX: 10, padY: 6
     });
     /* 名称牌放在板块西南侧、略抬高：避开「紧急调度」红色标签，便于直接点中 */
     lb.position.set(c.cx - c.rx * 0.42, depth + 2.0, c.cz + c.rz * 0.55);
@@ -2839,8 +2814,8 @@ function buildRoads() {
   labelGrp.name = 'centerRoadLabels';
   labels.forEach(function (l) {
     const lb = makeLabel(l.n, {
-      height: 4.2, fontSize: 36, color: '#9fdcff',
-      bg: 'rgba(6,22,44,0.72)', border: 'rgba(80,180,240,0.42)'
+      height: 3.2, fontSize: 20, color: '#d6f4ff', weight: 600,
+      bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)', padX: 10, padY: 6
     });
     lb.position.set(l.x, 2.0, l.z);
     labelGrp.add(lb);
@@ -2866,7 +2841,29 @@ const DEV_ZONE_POLY = [
   [5,96],[-45,88],[-95,78],[-145,68],[-190,50],[-220,30],[-232,5]
 ];
 
-/* 10.45 廊坊经济技术开发区真实行政边界（v14） */
+
+/* v26：扩展边界内均匀撒点。每个点从多批候选中选择离已有点最远者，避免事件挤在原中心区。 */
+function scatterInDevZone(count, seed, minDist) {
+  const rnd = mulberry32(seed), out = [];
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  DEV_ZONE_POLY.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); });
+  for (let i = 0; i < count; i++) {
+    let best = null, bestD = -1;
+    for (let t = 0; t < 36; t++) {
+      const x = minX + rnd() * (maxX - minX), z = minZ + rnd() * (maxZ - minZ);
+      if (!pointInPoly(x, z, DEV_ZONE_POLY)) continue;
+      let d = Infinity;
+      out.forEach(function (p) { d = Math.min(d, Math.hypot(x - p[0], z - p[1])); });
+      if (!out.length) d = minDist || 1;
+      if (d > bestD) { bestD = d; best = [x, z]; }
+      if (out.length && d >= (minDist || 0) && t >= 8) break;
+    }
+    if (best) out.push(best);
+  }
+  return out;
+}
+
+/* 10.45 廊坊经济技术开发区工作边界 */
 function buildDevZoneBoundary() {
   const g = new THREE.Group();
   g.name = 'devZoneBoundary';
@@ -2908,14 +2905,6 @@ function buildDevZoneBoundary() {
     g.add(dot);
   });
 
-  /* 名称牌：置于北界外沿 */
-  const nameLabel = makeLabel('廊坊经济技术开发区 · 真实四至边界', {
-    height: 4.6, fontSize: 30, color: '#c8fff4', weight: 700,
-    bg: 'rgba(6,48,46,0.86)', border: 'rgba(60,230,205,0.75)', padX: 18, padY: 9
-  });
-  nameLabel.position.set(-30, 8.5, -84);
-  nameLabel.name = 'devZoneBoundaryLabel';
-  g.add(nameLabel);
 
   L1.boundary = regLayer('L1_BOUNDARY', g);
   rootL1.add(g);
@@ -2927,69 +2916,48 @@ function buildDevZoneBoundary() {
 function buildPoliceZones() {
   const g = new THREE.Group();
   const zonePickables = [];
-  const zones = [
-    /* v19：按重新勾勒的 DEV_ZONE_POLY（紧贴建成区）重算的 Voronoi 辖区 */
-    { station: 'PCS001', poly: [[89, -9], [95, 0], [96, 25], [90, 40], [85, 58], [75, 68], [62, 67], [-22, -6], [-25, -22]] },
-    { station: 'PCS002', poly: [[-50, -75], [-20, -70], [15, -64], [50, -48], [78, -25], [89, -9], [-25, -22]] },
-    { station: 'PCS003', poly: [[-90, -72], [-55, -76], [-50, -75], [-25, -22], [-22, -6], [-34, 21], [-76, 49], [-78, 48], [-90, 20], [-90, -30]] },
-    { station: 'PCS004', poly: [[62, 67], [45, 66], [10, 64], [-25, 62], [-34, 21], [-22, -6]] },
-    { station: 'PCS005', poly: [[-25, 62], [-44, 64], [-76, 49], [-34, 21]] }
-  ];
+  function clipHalfPlane(poly, nx, nz, c) {
+    const out = [];
+    function value(p) { return nx * p[0] + nz * p[1] - c; }
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const va = value(a), vb = value(b), ina = va <= 0.00001, inb = vb <= 0.00001;
+      if (ina) out.push(a);
+      if (ina !== inb) {
+        const t = va / (va - vb);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+    return out;
+  }
+  const zones = DATA.policeStations.map(function (st) {
+    let poly = DEV_ZONE_POLY.slice();
+    DATA.policeStations.forEach(function (other) {
+      if (other.stationCode === st.stationCode || poly.length < 3) return;
+      const nx = 2 * (other.cx - st.cx), nz = 2 * (other.cz - st.cz);
+      const c = other.cx * other.cx + other.cz * other.cz - st.cx * st.cx - st.cz * st.cz;
+      poly = clipHalfPlane(poly, nx, nz, c);
+    });
+    return { station: st.stationCode, poly: poly };
+  }).filter(function (z) { return z.poly.length >= 3; });
 
   zones.forEach(function (z) {
     DATA.zonePolys = DATA.zonePolys || {};
     DATA.zonePolys[z.station] = z.poly;
     const st = DATA.policeStations.filter(function (s) { return s.stationCode === z.station; })[0];
-    const shape = polygonToShape(z.poly);
-    const geo = new THREE.ShapeGeometry(shape);
-    geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x2f7bff,
-      transparent: true,
-      opacity: 0.30,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      depthTest: false,
-      blending: THREE.AdditiveBlending
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.y = 1.75;
-    mesh.renderOrder = 4;
-    mesh.userData.kind = 'policezone';
-    mesh.userData.ref = st;
-    mesh.userData.baseOpacity = 0.30;
-    g.add(mesh);
-    zonePickables.push(mesh);
-
-    const eg = new THREE.EdgesGeometry(geo);
-    const line = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({
-      color: 0x3f9bff, transparent: true, opacity: 0.52,
-      blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false
-    }));
-    line.position.y = 0.02;
-    mesh.add(line);
-    mesh.userData.line = line;
-
-    /* 辖区名称牌：放在辖区面质心 */
-    let cx = 0, cz = 0;
-    z.poly.forEach(function (pt) { cx += pt[0]; cz += pt[1]; });
-    cx /= z.poly.length; cz /= z.poly.length;
-    const zlb = makeLabel(st.stationName + ' · 辖区', {
-      height: 3.4, fontSize: 30, color: '#bfe3ff',
-      bg: 'rgba(10,28,58,0.82)', border: 'rgba(110,180,255,0.5)', padX: 13, padY: 7
-    });
-    zlb.position.set(cx, 4.6, cz);
-    zlb.userData.pickable = true;
-    zlb.userData.kind = 'policezone';
-    zlb.userData.ref = st;
-    g.add(zlb);
-    zonePickables.push(zlb);
+    const geo = new THREE.ShapeGeometry(polygonToShape(z.poly)); geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: 0.20, side: THREE.DoubleSide, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    const mesh = new THREE.Mesh(geo, mat); mesh.position.y = 1.75; mesh.renderOrder = 4;
+    mesh.userData.kind = 'policezone'; mesh.userData.ref = st; mesh.userData.baseOpacity = 0.20;
+    g.add(mesh); zonePickables.push(mesh);
+    const outline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(z.poly.map(function (p) { return new THREE.Vector3(p[0], 0.03, p[1]); })), new THREE.LineBasicMaterial({ color: 0x65c8ff, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    mesh.add(outline); mesh.userData.line = outline;
+    let cx = 0, cz = 0; z.poly.forEach(function (pt) { cx += pt[0]; cz += pt[1]; }); cx /= z.poly.length; cz /= z.poly.length;
+    const zlb = makeLabel(st.stationName + ' · 辖区', { height: 3.4, fontSize: 20, color: '#d6f4ff', weight: 600, bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)', padX: 10, padY: 6 });
+    zlb.position.set(cx, 4.6, cz); zlb.userData.pickable = true; zlb.userData.kind = 'policezone'; zlb.userData.ref = st;
+    g.add(zlb); zonePickables.push(zlb);
   });
-
-  L1.zonePickables = zonePickables;
-  rootL1.add(g);
-  L1.zones = regLayer('L1_STATION', g);
-  return g;
+  L1.zonePickables = zonePickables; rootL1.add(g); L1.zones = regLayer('L1_STATION', g); return g;
 }
 
 /* 10.6 POI */
@@ -3028,8 +2996,8 @@ function buildPOI() {
     node.add(ring);
 
     const lb = makeLabel(p.poiName, {
-      height: 4.6, fontSize: 36, color: '#c7f2ff',
-      bg: 'rgba(6,26,50,0.86)', border: 'rgba(80,200,240,0.55)'
+      height: 3.4, fontSize: 20, color: '#d6f4ff', weight: 600,
+      bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)', padX: 10, padY: 6
     });
     lb.position.set(0, 13.2, 0);
     node.add(lb);
@@ -3170,7 +3138,9 @@ function buildDevices() {
 function buildAlarms() {
   const g = new THREE.Group();
   const buckets = [[], [], []];
-  DATA.alarms.forEach(function (a) {
+  const scattered = scatterInDevZone(DATA.alarms.length, 1234567, 8);
+  L1.alarmPickables = [];
+  DATA.alarms.forEach(function (a, i) { a.x = scattered[i][0]; a.z = scattered[i][1];
     const k = a.density < 0.38 ? 0 : (a.density < 0.7 ? 1 : 2);
     buckets[k].push(a);
   });
@@ -3204,6 +3174,12 @@ function buildAlarms() {
     L1.alarmMats.push(mat);
   });
 
+  DATA.alarms.forEach(function (a) {
+    const hit = new THREE.Mesh(new THREE.CircleGeometry(4.2, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    hit.rotation.x = -Math.PI / 2; hit.position.set(a.x, 2.4, a.z);
+    hit.userData.kind = 'alarm'; hit.userData.pickable = true; hit.userData.ref = a;
+    g.add(hit); L1.alarmPickables.push(hit);
+  });
   rootL1.add(g);
   L1.alarms = regLayer('L1_ALARM', g);
   return g;
@@ -6644,6 +6620,8 @@ function pickAt(evt) {
     if (L1.patrolCarPickables) L1.patrolCarPickables.forEach(function (o) { list.push(o); });
     if (L1.officerPickables) L1.officerPickables.forEach(function (o) { list.push(o); });
     if (L1.emergencyPickables) L1.emergencyPickables.forEach(function (o) { list.push(o); });
+    if (L1.alarmPickables) L1.alarmPickables.forEach(function (o) { list.push(o); });
+    if (L1.ovWarnPickables) L1.ovWarnPickables.forEach(function (o) { list.push(o); });
   } else if (state.level === 2) {
     L2.plotPickables.forEach(function (o) { list.push(o); });
     if (L2.buildingPickables) L2.buildingPickables.forEach(function (o) { list.push(o); });
@@ -6662,8 +6640,8 @@ function pickAt(evt) {
      2 = 一般标签（社区名等）
      3 = 一般网格
      同层取最近；避免灯塔/辖区被路过的社区名牌抢点 */
-  const LABEL_HI = { poi: 1, policezone: 1, deviceCam: 1, emergency: 1, buildingLabel: 1, officer: 1 };
-  const MESH_HI = { poi: 1, policezone: 1, deviceCam: 1, emergency: 1, patrolCar: 1, officer: 1 };
+  const LABEL_HI = { poi: 1, policezone: 1, deviceCam: 1, emergency: 1, buildingLabel: 1, officer: 1, ovWarn: 1, alarm: 1 };
+  const MESH_HI = { poi: 1, policezone: 1, deviceCam: 1, emergency: 1, patrolCar: 1, officer: 1, ovWarn: 1, alarm: 1 };
   let pick = hits[0];
   let bestScore = 9, bestDist = Infinity;
   for (let i = 0; i < hits.length; i++) {
@@ -6844,6 +6822,10 @@ function describeHit(hit) {
       ]
     };
   }
+  if (t === 'alarm' || t === 'ovWarn') {
+    const ev = t === 'ovWarn' ? hit.ref : hit.ref.ovEvent;
+    if (ev) return { title: ev.title + ' <span class="chip chip-cyan">' + ev.statusLabel + '</span>', rows: [['编号', ev.id], ['位置', ev.loc], ['处置单位', ev.unit], ['操作', '点击查看事件详情与处理进度']] };
+  }
   if (t === 'officer') {
     const p = hit.ref;
     return { title: p.name + ' <span class="chip chip-cyan">' + p.status + '</span>', rows: [['警号', p.policeId], ['所属单位', p.station], ['所在道路', p.road], ['操作', '点击查看警员信息卡']] };
@@ -6976,6 +6958,7 @@ elCanvas.addEventListener('pointerup', function (e) {
       openEmergencyModal();
       return;
     }
+      if (hit.type === 'alarm' || hit.type === 'ovWarn') { window.__ovFocusMapEvent(hit.ref); return; }
       if (hit.type === 'officer') { openOfficerCard(hit.ref); return; }
       if (hit.type === 'deviceCam' || hit.type === 'patrolCar') {
         if (hit.type === 'deviceCam') openCamModal(hit.ref);
@@ -7791,30 +7774,32 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
 
   /* ---------- 2. 场所图层定义（原型演示点位，坐标为场景示意） ---------- */
   const OV_PLACE_DEFS = [
-    { key: 'school',   label: '学校',     count: 6,  color: '#ffd166', hex: 0xffd166, text: '#ffe4a3', bg: 'rgba(46,34,8,0.88)',   border: 'rgba(255,209,102,0.55)' },
-    { key: 'hospital', label: '医院',     count: 3,  color: '#ff8fa3', hex: 0xff8fa3, text: '#ffd3dc', bg: 'rgba(50,14,24,0.88)',  border: 'rgba(255,143,163,0.55)' },
-    { key: 'police',   label: '派出所',   count: 5,  color: '#5fe0ff' },
-    { key: 'post',     label: '警务站',   count: 8,  color: '#38e1ff', hex: 0x5fe0ff, text: '#c7f2ff', bg: 'rgba(6,26,50,0.88)',   border: 'rgba(95,224,255,0.55)' },
-    { key: 'gov',      label: '政府单位', count: 4,  color: '#b9a8ff', hex: 0xb9a8ff, text: '#e2dbff', bg: 'rgba(26,18,56,0.88)',  border: 'rgba(185,168,255,0.55)' },
-    { key: 'hotel',    label: '宾馆酒店', count: 5,  color: '#ffb057', hex: 0xffb057, text: '#ffe0b5', bg: 'rgba(46,26,8,0.88)',   border: 'rgba(255,176,87,0.55)' },
-    { key: 'grid',     label: '网格',     count: 12, color: '#5fe0b8', hex: 0x5fe0b8, text: '#c6fff0', bg: 'rgba(6,34,28,0.88)',   border: 'rgba(95,224,184,0.5)' }
+    { key: 'school', label: '学校', count: 3, color: '#ffd166', hex: 0xffd166 },
+    { key: 'hospital', label: '医院', count: 3, color: '#ff8fa3', hex: 0xff8fa3 },
+    { key: 'police', label: '派出所', count: 5, color: '#5fe0ff' },
+    { key: 'post', label: '警务站', count: 6, color: '#38e1ff', hex: 0x5fe0ff },
+    { key: 'gov', label: '政府单位', count: 5, color: '#b9a8ff', hex: 0xb9a8ff },
+    { key: 'hotel', label: '宾馆酒店', count: 3, color: '#ffb057', hex: 0xffb057 }
   ];
   const OV_POINTS = {
-    school: POI_CHECK.filter(function(p){return p.t==='school';}).map(function(p){return [p.n,p.x,p.z];}),
-    hospital: POI_CHECK.filter(function(p){return p.t==='hospital';}).map(function(p){return [p.n,p.x,p.z];}),
+    school: [['河北东方学院', -9.95, -17.27], ['北师大廊坊实验学校', -7.42, 12.18], ['育人学校', 3.59, 27.69]],
+    hospital: [['开发区人民医院', 48.43, 42.01], ['云鹏道社区卫生服务中心', -9.68, 14.55], ['花语城社区卫生服务中心', -15.24, -44.22]],
     post: [
-      ['西区派出所中纺城警务室', -52.23, 17.45], ['云鹏道派出所航天华创警务室', 35.89, -17.95],
-      ['东区派出所电信公司警务室', 48.84, 20.42], ['北环道警务站', -18.38, -2.90],
+      ['中纺城警务室', -52.23, 17.45], ['航天华创警务室', 35.89, -17.95],
+      ['电信公司警务室', 48.84, 20.42], ['北环道警务站', -18.38, -2.90],
       ['会展中心警务站', 2.21, 35.08], ['文化艺术中心警务站', -65.63, 55.49]
     ],
-    gov: [['开发区管委会', 5.36, 33.26]].concat(POI_CHECK.filter(function(p){return p.t==='gov';}).map(function(p){return [p.n,p.x,p.z];})),
-    hotel: [['竞放电竞酒店', 25.38, 32.67], ['如家酒店·会展中心店', 13.99, 3.50]],
-    grid: [
-      ['网格01', -44, -40], ['网格02', 0, -68], ['网格03', 44, -50], ['网格04', -58, 2],
-      ['网格05', 56, 24], ['网格06', -44, 44], ['网格07', 2, 52], ['网格08', 44, 46],
-      ['网格09', -84, -38], ['网格10', 84, -40], ['网格11', -90, 40], ['网格12', 88, 64]
-    ]
+    gov: [
+      ['开发区管委会', 5.36, 33.26], ['开发区人民法院', 33.23, 26.79],
+      ['开发区税务局', 62.22, 19.41], ['开发区市场监管局', 31.59, 24.92],
+      ['开发区公安分局', 35.63, 27.00]
+    ],
+    hotel: [['阿依莎酒店·科技谷', -186.90, 36.75], ['康洁民宿·润泽道', -13.18, -37.27], ['竞放电竞酒店', 25.38, 32.67]]
   };
+  Object.keys(OV_POINTS).forEach(function (k) {
+    const seen = {};
+    OV_POINTS[k] = OV_POINTS[k].filter(function (p) { const key = p[0] + '|' + p[1] + '|' + p[2]; if (seen[key]) return false; seen[key] = 1; return true; });
+  });
   OV_PLACE_DEFS.forEach(function(d){ if(OV_POINTS[d.key]) d.count=OV_POINTS[d.key].length; });
 
   /* ---------- 3. 场景内新增原型标记（不加入拾取列表，避免干扰原交互） ---------- */
@@ -7854,13 +7839,14 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     node.add(ring);
 
     const lb = makeLabel(name, {
-      height: small ? 2.5 : 3.0, fontSize: small ? 26 : 30, color: st.text, bg: st.bg, border: st.border,
-      padX: small ? 12 : 14, padY: small ? 6 : 8
+      height: 3.2, fontSize: 20, color: '#d6f4ff', bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)',
+      weight: 600, padX: 10, padY: 6
     });
     lb.position.set(0, stemH + (small ? 2.0 : 2.5), 0);
     node.add(lb);
 
     parent.add(node);
+    return node;
   }
 
   const ovPlaceGroups = {};
@@ -7913,6 +7899,11 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     });
     return best;
   }
+  function ovLocationFor(p) {
+    let best = DATA.communities[0], bd = Infinity;
+    DATA.communities.forEach(function (c) { const d = Math.hypot(c.cx - p[0], c.cz - p[1]); if (d < bd) { bd = d; best = c; } });
+    return [best.communityName + '附近', p[0], p[1]];
+  }
   function ovMakeSteps(min, doneCount, defs) {
     let t = min;
     return defs.map(function (name, i) {
@@ -7924,9 +7915,9 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     });
   }
 
-  /* 今日警情（110 接处警口径）：128 起 = 已办结 96 + 处置中 14 + 待处置 18 */
+  /* 今日警情：152 起 = 已办结 96 + 未办结 56（处置中 24 + 待处置 32）；地图警情图标保持 68 个 */
   const ALARM_DEFS = [
-    { type: '矛盾纠纷', count: 42, tpl: [
+    { type: '矛盾纠纷', count: 50, tpl: [
       ['邻里噪音纠纷', '报警人称楼上住户夜间装修噪音扰民，双方沟通时发生争执，现场无人员受伤。'],
       ['家庭矛盾调解', '夫妻因家庭琐事发生激烈争吵，家属报警请求民警到场调解。'],
       ['物业纠纷', '业主与物业因停车收费问题发生争执，现场聚集十余人，秩序可控。'],
@@ -7936,7 +7927,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ['装修扰民纠纷', '楼下住户反映楼上夜间施工噪音扰民，多次沟通未果。'],
       ['婚恋纠纷', '报警人称与前男友因感情问题发生争执，请求民警到场处理。']
     ] },
-    { type: '群众求助', count: 31, tpl: [
+    { type: '群众求助', count: 37, tpl: [
       ['走失老人求助', '一名八旬老人在小区附近走失，家属请求民警协助查找。'],
       ['醉酒人员救助', '一名男子醉酒后卧倒路边，群众报警请求救助。'],
       ['车辆故障求助', '一辆私家车抛锚占道，车主请求协助疏导交通。'],
@@ -7945,7 +7936,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ['突发疾病求助', '一名老人突发不适倒地，已联系 120，请求民警到场协助。'],
       ['群众被困求助', '一部电梯突发故障导致两人被困，需联系维保并安抚现场。']
     ] },
-    { type: '治安警情', count: 24, tpl: [
+    { type: '治安警情', count: 30, tpl: [
       ['酒后滋事', '一名男子酒后在某商铺门口大声喧哗并推搡店员，现场秩序受到干扰。'],
       ['疑似盗窃', '报警人称电动车电瓶被盗，现场留有明显作案痕迹。'],
       ['故意损毁财物', '一名男子与摊主发生口角后掀翻摊位物品，造成部分商品损坏。'],
@@ -7953,14 +7944,14 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ['打架斗殴', '两名男子因琐事发生肢体冲突，现场人员已劝开，需民警到场处置。'],
       ['涉赌线索举报', '群众举报某棋牌室深夜聚众赌博，请求民警到场核查。']
     ] },
-    { type: '交通警情', count: 18, tpl: [
+    { type: '交通警情', count: 20, tpl: [
       ['两车剐蹭事故', '两辆小型轿车在路口发生剐蹭，无人员受伤，车辆可自行移动。'],
       ['路口车辆拥堵', '灯控路口车流积压，通行缓慢，需警力到场疏导。'],
       ['电动车碰撞', '电动车与行人发生轻微碰撞，一名老人轻微擦伤。'],
       ['车辆违停占道', '多辆私家车占用非机动车道停放，影响正常通行。'],
       ['道路护栏损坏', '一段道路中央护栏被撞变形，存在交通安全隐患。']
     ] },
-    { type: '其他', count: 13, tpl: [
+    { type: '其他', count: 15, tpl: [
       ['噪音扰民投诉', '群众反映夜间广场舞音响音量过大，影响周边居民休息。'],
       ['流浪犬只处置', '小区内出现流浪犬追逐行人，居民请求民警协助捕捉处置。'],
       ['消防通道占用', '消防通道被私家车占用，存在安全隐患，请求核查处理。'],
@@ -7976,23 +7967,18 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ovShuffle(bag);
     const stBag = [];
     for (let i = 0; i < 96; i++) stBag.push('done');
-    for (let i = 0; i < 14; i++) stBag.push('doing');
-    for (let i = 0; i < 18; i++) stBag.push('todo');
+    for (let i = 0; i < 24; i++) stBag.push('doing');
+    for (let i = 0; i < 32; i++) stBag.push('todo');
     ovShuffle(stBag);
-    const used = {}, usedLoc = {};
+    const used = {};
+    const scattered = scatterInDevZone(bag.length, 20261216, 3.5);
     let curMin = 13 * 60 + 34;
     for (let i = 0; i < bag.length; i++) {
       const type = bag[i];
       const def = ALARM_DEFS.filter(function (d) { return d.type === type; })[0];
       const k = used[type] || 0; used[type] = k + 1;
       const tpl = def.tpl[k % def.tpl.length];
-      let loc = null;
-      for (let tries = 0; tries < 8; tries++) {
-        const cand = OV_LOC[Math.floor(ovRnd() * OV_LOC.length)];
-        if (!usedLoc[cand[0]]) { loc = cand; break; }
-      }
-      if (!loc) loc = OV_LOC[Math.floor(ovRnd() * OV_LOC.length)];
-      usedLoc[loc[0]] = 1;
+      const loc = ovLocationFor(scattered[i]);
       const status = stBag[i];
       const min = Math.max(1, Math.round(curMin));
       curMin -= 2 + ovRnd() * 8.4;
@@ -8008,6 +7994,14 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       });
     }
   })();
+
+  const mapAlarmEvents = ALARMS.filter(function (e) { return e.status !== 'done'; }).concat(ALARMS.filter(function (e) { return e.status === 'done'; }).slice(0, 12));
+  DATA.alarms.forEach(function (a, i) {
+    const ev = mapAlarmEvents[i], loc = ovLocationFor([a.x, a.z]);
+    ev.x = a.x; ev.z = a.z; ev.loc = loc[0];
+    const st = ovNearestStation(a.x, a.z), suffix = ev.unit.indexOf(' · ') >= 0 ? ev.unit.slice(ev.unit.indexOf(' · ')) : '';
+    ev.unit = st.stationName + suffix; a.ovEvent = ev;
+  });
 
   /* 预警信息（系统预警中心产生）：17 条 = 已处置 12 + 处置中 2 + 待处置 3 */
   const WARN_DEFS = [
@@ -8049,13 +8043,14 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     for (let i = 0; i < 3; i++) stBag.push('todo');
     ovShuffle(stBag);
     const used = {};
+    const scattered = scatterInDevZone(bag.length, 20261217, 10);
     let curMin = 13 * 60 + 29;
     for (let i = 0; i < bag.length; i++) {
       const type = bag[i];
       const def = WARN_DEFS.filter(function (d) { return d.type === type; })[0];
       const k = used[type] || 0; used[type] = k + 1;
       const tpl = def.tpl[k % def.tpl.length];
-      const loc = OV_LOC[Math.floor(ovRnd() * OV_LOC.length)];
+      const loc = ovLocationFor(scattered[i]);
       const status = stBag[i];
       const min = Math.max(1, Math.round(curMin));
       curMin -= 18 + ovRnd() * 42;
@@ -8071,14 +8066,23 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     }
   })();
 
-  /* 场景预警标记：仅展示待处置 / 处置中的 5 条预警 */
+  const pendingWarns = WARNS.filter(function (w) { return w.status !== 'done'; });
+  const pendingWarnPts = scatterInDevZone(pendingWarns.length, 20261299, 35);
+  pendingWarns.forEach(function (w, i) {
+    const loc = ovLocationFor(pendingWarnPts[i]); w.x = loc[1]; w.z = loc[2]; w.loc = loc[0];
+    w.unit = ovNearestStation(w.x, w.z).stationName + ' · 社区民警';
+  });
+
+  /* 场景预警标记：仅展示待处置 / 处置中的 5 条预警，支持地图点击弹窗 */
   const ovWarnGroup = new THREE.Group();
   ovWarnGroup.name = 'OV_WARN';
   rootL1.add(ovWarnGroup);
-  WARNS.filter(function (w) { return w.status !== 'done'; }).forEach(function (w) {
-    ovMarker(ovWarnGroup, '预警 · ' + w.wtype.replace('预警', ''), w.x, w.z, {
+  L1.ovWarnPickables = [];
+  pendingWarns.forEach(function (w) {
+    const node = ovMarker(ovWarnGroup, '预警 · ' + w.wtype.replace('预警', ''), w.x, w.z, {
       hex: 0xffb347, shape: 'diamond', text: '#ffd9a0', bg: 'rgba(46,24,6,0.9)', border: 'rgba(255,170,80,0.62)'
     }, false);
+    node.children.forEach(function (o) { if (o.isMesh || o.isSprite) { o.userData.kind = 'ovWarn'; o.userData.ref = w; o.userData.pickable = true; L1.ovWarnPickables.push(o); } });
   });
 
   const OV_EV_MAP = {};
@@ -8183,17 +8187,17 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       '<section class="ovs-card teal ov-gridcard">' +
         '<div class="ov-chd"><i class="ov-dot"></i><span class="t">可调动社会力量</span><span class="tag">警保联动</span></div>' +
         '<div class="ov-hero">' +
-          '<div class="hn"><b data-ovnum="286">0</b><small>人</small></div>' +
-          '<div class="hs"><div class="r"><span>可即时调度</span><b>218<em>人</em></b></div><div class="r"><span>覆盖网格</span><b>23<em>个</em></b></div></div>' +
+          '<div class="hn"><b data-ovnum="328">0</b><small>人</small></div>' +
+          '<div class="hs"><div class="r"><span>可即时调度</span><b>248<em>人</em></b></div><div class="r"><span>覆盖网格</span><b>23<em>个</em></b></div></div>' +
         '</div>' +
         '<div class="ov-tiles">' +
           '<div class="ov-tile"><div class="k"><i style="background:#4fe3c0"></i>网格员</div><div class="v">86<small>人</small></div></div>' +
           '<div class="ov-tile"><div class="k"><i style="background:#7fd6ff"></i>附近保安</div><div class="v">124<small>人</small></div></div>' +
           '<div class="ov-tile"><div class="k"><i style="background:#ffd166"></i>志愿者</div><div class="v">76<small>人</small></div></div>' +
-          '<div class="ov-tile"><div class="k"><i style="background:#b9a8ff"></i>最小应急单元</div><div class="v">18<small>个</small></div></div>' +
+          '<div class="ov-tile"><div class="k"><i style="background:#b9a8ff"></i>物业人员</div><div class="v">42<small>人</small></div></div>' +
         '</div>' +
-        '<div class="ov-block"><div class="ov-mini">联动就绪率</div><div class="ov-prog"><i style="width:76.2%"></i></div>' +
-          '<div class="ov-subline"><span>可调度 218 / 286 人</span><span>保安 · 物业 · 志愿者协同</span></div></div>' +
+        '<div class="ov-block"><div class="ov-mini">联动就绪率</div><div class="ov-prog"><i style="width:75.6%"></i></div>' +
+          '<div class="ov-subline"><span>可调度 248 / 328 人</span><span>保安 · 物业 · 志愿者协同</span></div></div>' +
       '</section>' +
     '</div>';
   stageEl.insertBefore(ovRight, document.getElementById('drawer'));
@@ -8201,15 +8205,15 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   /* ---------- 7. 总体态势图层（顶栏「图层」按钮展开，右上角下拉） ---------- */
   const OV_PLACE_KEYS = OV_PLACE_DEFS.map(function (d) { return d.key; });
   const OV_STATE = {
-    school: false, hospital: false, police: false, post: false, gov: false, hotel: false, grid: false,
+    school: false, hospital: false, police: true, post: true, gov: false, hotel: false,
     road: true, block: true, centerLabel: false, poiCheck: false, community: true, station: true,
-    force: false, alarm: false, warn: false, video: false, emergency: false
+    force: false, alarm: true, warn: true, video: false, emergency: true
   };
   /* v25：总体态势与辖区管理共用同一套 L1 图层状态，社区板块、辖区面及密集楼群不再被总体态势单独关闭 */
   const OV_L1_MAP = {
     road: 'L1_ROAD', centerLabel: 'L1_CENTER_LABEL', poiCheck: 'L1_POI_CHECK',
     community: 'L1_COMMUNITY', station: 'L1_STATION', police: 'L1_POI',
-    force: 'L1_FORCE', alarm: 'L1_ALARM', video: 'L1_DEVICE', emergency: 'L1_EMERGENCY'
+    force: 'L1_FORCE', alarm: 'L1_ALARM', video: 'L1_DEVICE'
   };
   const OV_PLACE_TOTAL = OV_PLACE_DEFS.reduce(function (a, d) { return a + d.count; }, 0);
 
@@ -8226,20 +8230,14 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   ovDock.innerHTML =
     '<div class="ovl-hd" id="ovlHd"><span class="bar"></span><h2>图层</h2><span class="sub">总体态势</span><span class="fold" id="ovlFold">关闭 ×</span></div>' +
     '<div class="ovl-bd">' +
-      '<label class="ovl-row grp"><input type="checkbox" data-ovl="road"><i class="sw" style="background:#58a6c9"></i><span class="nm">真实道路与路名</span><span class="cnt">中心 / 外围连续</span></label>' +
-      '<label class="ovl-row grp"><input type="checkbox" data-ovl="block"><i class="sw" style="background:#e6b464"></i><span class="nm">外围重要区块</span><span class="cnt">乡镇 / 城区 / 枢纽</span></label>' +
-      '<label class="ovl-row grp"><input type="checkbox" data-ovl="centerLabel"><i class="sw" style="background:#8fc8e8"></i><span class="nm">中心村名与区块</span><span class="cnt">默认忽略</span></label>' +
-      '<label class="ovl-row grp"><input type="checkbox" data-ovl="community"><i class="sw" style="background:#4fa8d8"></i><span class="nm">社区与村街板块</span><span class="cnt">三维板块</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="station"><i class="sw" style="background:#4fe0ff"></i><span class="nm">派出所辖区</span><span class="cnt">辖区面</span></label>' +
-      '<label class="ovl-row grp"><input type="checkbox" data-ovl="poiCheck"><i class="sw" style="background:#ff8fa3"></i><span class="nm">场所核对标注</span><span class="cnt">高德实测</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovg="place" style="margin-right:0"><span class="nm">场所</span><span class="cnt">7 类 · ' + OV_PLACE_TOTAL + ' 处</span></label>' +
       '<div class="ovl-kids">' + placeRowsHtml + '</div>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="force"><i class="sw" style="background:#5fe0b8"></i><span class="nm">警员图标</span><span class="cnt">点击查看警员卡 · 警车常显</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="alarm"><i class="sw" style="background:#ff7a5c"></i><span class="nm">警情</span><span class="cnt">今日散点</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="warn"><i class="sw" style="background:#ffb347"></i><span class="nm">预警</span><span class="cnt">研判碰撞</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="video"><i class="sw" style="background:#7fe6ff"></i><span class="nm">视频</span><span class="cnt">监控 · 卡口 · 摄像图标</span></label>' +
-      '<label class="ovl-row grp"><input type="checkbox" data-ovl="emergency"><i class="sw" style="background:#ff4d6d"></i><span class="nm">紧急事件</span><span class="cnt">突发调度点</span></label>' +
-      '<div class="ovl-note">总体态势与辖区管理共用 L1 中央地图及图层状态；学校、医院等场所默认隐藏，可按类型勾选。警车始终巡逻，警力开关仅控制警员图标。</div>' +
+      '<div class="ovl-note">总体态势与辖区管理共用 L1 中央地图；重点场所按需显示，派出所、警务站、警情和预警默认开启。道路、区域、社区板块与紧急事件固定显示，避免重复标注。</div>' +
     '</div>';
   stageEl.appendChild(ovDock);
 
@@ -8262,6 +8260,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ovSetArr(code, OV_STATE[k]);
     });
     ovSetArr('L1_BOUNDARY', true);
+    layerSwitchOn.L1_EMERGENCY = true; ovSetArr('L1_EMERGENCY', true);
     if (window.__outerLabelGroup) window.__outerLabelGroup.children.forEach(function (o) {
       o.visible = o.userData.labelType === 'road' ? !!OV_STATE.road : !!OV_STATE.block;
     });
@@ -8394,6 +8393,8 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   }
 
   function ovFocusEvent(ev) {
+    elDrawer.classList.remove('show');
+    const officerCard = document.getElementById('officerCard'); if (officerCard) officerCard.classList.remove('show');
     ovSel = ev;
     ovFocusGroup.position.set(ev.x, 0, ev.z);
     ovFocusGroup.visible = true;
@@ -8421,6 +8422,11 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ovFocusGroup.visible = false;
     $$('#ovLeft .ov-ev.on').forEach(function (el) { el.classList.remove('on'); });
   }
+
+  window.__ovFocusMapEvent = function (ref) {
+    const ev = ref && ref.kind === 'warn' ? ref : (ref && ref.ovEvent);
+    if (ev) ovFocusEvent(ev);
+  };
 
   ovLeft.addEventListener('click', function (e) {
     const row = e.target.closest ? e.target.closest('.ov-ev') : null;
@@ -8572,6 +8578,8 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     if (e.key === '1') ovHome();
     showToast('总体态势 · 已切换到 ' + e.key + ' 号图层');
   }, true);
+
+  window.__OV_DEBUG = { ALARMS: ALARMS, WARNS: WARNS, OV_STATE: OV_STATE, OV_POINTS: OV_POINTS, ovFocusEvent: ovFocusEvent };
 
   /* ---------- 14. 启动：默认进入总体态势 ---------- */
   ovSetMode('overview', true);
