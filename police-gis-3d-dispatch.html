@@ -1931,7 +1931,7 @@ function resetOrbitImmediate(level) {
 /* =====================================================================
    6. Canvas 贴图生成
    ===================================================================== */
-function makeGroundTexture() {
+function makeGroundTexture(clipZone) {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
@@ -1962,8 +1962,9 @@ function makeGroundTexture() {
   }
 
   /* v17：辉光按真实开发区边界多边形裁剪（向外扩 5 单位 + 羽化），
-     修复矩形辉光越出多边形边界的问题——边界外完全透明，只留二维底图 */
-  (function clipGroundToZone() {
+     修复矩形辉光越出多边形边界的问题——边界外完全透明，只留二维底图
+     v21：clipZone=false 时跳过裁剪，保留 v0 全幅底座观感（供 L2/L3 层级使用） */
+  if (clipZone !== false) (function clipGroundToZone() {
     const POLY = [[-90, -72], [-55, -76], [-20, -70], [15, -64], [50, -48], [78, -25], [95, 0], [96, 25], [90, 40], [85, 58], [75, 68], [45, 66], [10, 64], [-25, 62], [-44, 64], [-78, 48], [-90, 20], [-90, -30]];
     let cx0 = 0, cz0 = 0;
     POLY.forEach(function (p) { cx0 += p[0]; cz0 += p[1]; });
@@ -2213,7 +2214,10 @@ const layerGroups = {};
 /* 图层字典开关状态：按 layerCode 记忆；图层面板只渲染当前层级对应的图层 */
 const layerSwitchOn = {};
 function isLayerSwitchOn(code) {
-  if (layerSwitchOn[code] === undefined) layerSwitchOn[code] = (code === 'L1_CENTER_LABEL' || code === 'L1_POI_CHECK') ? false : true;
+  if (layerSwitchOn[code] === undefined) {
+    /* v21：L1 默认仅显示派出所与社区村街（含村落），其余图层默认关闭、可勾选开启 */
+    layerSwitchOn[code] = (code === 'L1_STATION' || code === 'L1_COMMUNITY');
+  }
   return layerSwitchOn[code];
 }
 
@@ -2226,7 +2230,8 @@ function regLayer(code, obj) {
 /* =====================================================================
    9. 地面
    ===================================================================== */
-const groundTex = makeGroundTexture();
+const groundTex = makeGroundTexture();          /* L1：按开发区边界裁剪的辉光地面 */
+const groundTexV0 = makeGroundTexture(false);   /* v21：v0 全幅底座观感，供 L2/L3 切换 */
 const groundMat = new THREE.MeshBasicMaterial({
   map: groundTex,
   transparent: true,
@@ -2597,6 +2602,24 @@ glowPlane.rotation.x = -Math.PI / 2;
 glowPlane.position.set(-6, -0.99, 4);
 glowPlane.renderOrder = -8.9;
 scene.add(glowPlane);
+
+/* v21：v0 底座观感（520 方形网格 + 300×230 中心径向辉光），L2/L3 层级下恢复 v0 中央地图渲染。
+   v0 基线参数原样复刻：GridHelper(520,104,0x2a6f9e,0x143a58)@y=-1.1 op0.34 + glowMat 地台 @(0,-1.0,0) */
+const v0Grid = new THREE.GridHelper(520, 104, 0x2a6f9e, 0x143a58);
+v0Grid.position.y = -1.1;
+v0Grid.material.transparent = true;
+v0Grid.material.opacity = 0.34;
+v0Grid.material.depthWrite = false;
+v0Grid.visible = false;
+v0Grid.name = 'v0Grid';
+scene.add(v0Grid);
+const v0Glow = new THREE.Mesh(new THREE.PlaneGeometry(300, 230), glowMat);
+v0Glow.rotation.x = -Math.PI / 2;
+v0Glow.position.set(0, -1.0, 0);
+v0Glow.renderOrder = -9;
+v0Glow.visible = false;
+v0Glow.name = 'v0Glow';
+scene.add(v0Glow);
 
 /* v17：移除原 520 正方形 GridHelper——方形网格越出开发区多边形边界，
    是「长方形底座」观感来源之一；中心科技网格感由多边形辉光 + 发光路网 + 真实底图承担 */
@@ -6510,6 +6533,20 @@ function goLevel(n, opt) {
   state.level = n;
   state.activeStation = null;
 
+  /* v21：L1 显示真实开发区底图/边界辉光/真实地标，L2/L3 恢复 v0 底座观感
+     （v0 网格 + v0 中心辉光 + v0 全幅地面；真实底图/外围底图/外围注记/真实地标隐藏） */
+  const realOn = (n === 1);
+  ['center2DMap', 'outer2DMap', 'outerPlaceLabels', 'realLandmarks'].forEach(function (nm) {
+    const o = scene.getObjectByName(nm);
+    if (o) o.visible = realOn;
+  });
+  glowFill.visible = realOn;
+  glowPlane.visible = realOn;
+  v0Grid.visible = !realOn;
+  v0Glow.visible = !realOn;
+  ground.material.map = realOn ? groundTex : groundTexV0;
+  ground.material.needsUpdate = true;
+
   const all = [rootL1, rootL2, rootL3];
   for (let i = 0; i < all.length; i++) {
     const g = all[i];
@@ -8496,6 +8533,10 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       }
       brandSub.textContent = '总体态势 · 一屏总览';
       legendEl.innerHTML = ovLegendHTML();
+      /* v21：总体态势保持原有全量观感（各图层全部可见），随后 ovApplyLayers 按 OV_STATE 微调 */
+      Object.keys(layerGroups).forEach(function (code) {
+        layerGroups[code].forEach(function (o) { o.visible = true; });
+      });
       ovApplyLayers();
       ovSyncLayerUI();
       ovRollNums();
@@ -8510,10 +8551,13 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       brandSub.textContent = '派出所数据汇聚对比';
       ovPlaceRoot.visible = false;
       ovWarnGroup.visible = false;
-      Object.keys(layerGroups).forEach(function (code) {
-        layerGroups[code].forEach(function (o) { o.visible = true; });
+      /* v21：切回辖区管理时按用户图层勾选状态恢复显隐，不再强制全开 */
+      DATA.layers.forEach(function (l) {
+        const on = isLayerSwitchOn(l.layerCode);
+        layerSwitchOn[l.layerCode] = on;
+        const arr = layerGroups[l.layerCode];
+        if (arr) arr.forEach(function (o) { o.visible = on; });
       });
-      DATA.layers.forEach(function (l) { layerSwitchOn[l.layerCode] = true; });
       renderLayerPanel();
       renderLegend();
       renderCrumbs();
