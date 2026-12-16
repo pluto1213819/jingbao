@@ -1889,8 +1889,10 @@ const orbit = {
   enabled: true
 };
 
+/* v24：总体态势与辖区管理共用同一张 L1 中央地图及同一默认视角，聚焦廊坊开发区 */
+const L1_HOME = { theta: -0.12, phi: 0.96, radius: 470, tx: 0, ty: 2, tz: 0 };
 const PRESETS = {
-  1: { theta: -0.42, phi: 0.94, radius: 268, tx: 0, ty: 4, tz: 4 },
+  1: L1_HOME,
   2: { theta: -0.30, phi: 0.66, radius: 205, tx: 0, ty: 4, tz: 4 },
   3: { theta: -0.52, phi: 1.02, radius: 54, tx: 0, ty: 11, tz: 2 }
 };
@@ -8236,7 +8238,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   stageEl.appendChild(ovDock);
 
   let ovMode = 'overview';
-  window.__OV_HOME = { theta: -0.12, phi: 1.02, radius: 700, tx: 0, ty: 0, tz: 0 };
+  window.__OV_HOME = PRESETS[1];
   window.__ovMode = 'overview';
   orbit.maxRadius = 1000;
   function ovHome() { Object.assign(orbit.cur, window.__OV_HOME); Object.assign(orbit.goal, window.__OV_HOME); applyOrbitToCamera(); }
