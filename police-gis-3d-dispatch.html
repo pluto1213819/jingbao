@@ -781,6 +781,150 @@
   #fatal b{font-size:20px;color:#ffc777;letter-spacing:3px;}
   #fatal small{font-size:12px;color:#7fa3c9;letter-spacing:1px;line-height:1.8;}
 </style>
+<style id="ovProtoStyle">
+/* ================= v14 总体态势原型（仅追加样式，不改原辖区管理样式） ================= */
+#topbar .brand{min-width:0;flex:none;}
+.mode-switch{display:flex;align-items:center;gap:8px;margin-left:26px;margin-right:8px;flex:none;}
+.mode-btn{height:38px;padding:0 20px;border-radius:8px;cursor:pointer;font-family:var(--font-cn);font-size:15px;font-weight:700;letter-spacing:2px;color:#9fc6e8;background:rgba(14,40,76,.55);border:1px solid rgba(74,180,255,.30);transition:all .22s var(--ease);white-space:nowrap;}
+.mode-btn:hover{background:rgba(30,88,156,.72);color:#eaf7ff;border-color:rgba(120,210,255,.6);}
+.mode-btn.on{color:#fff;background:linear-gradient(180deg, rgba(56,150,255,.95), rgba(20,92,190,.95));border-color:#7fdcff;box-shadow:0 0 20px rgba(56,225,255,.42), 0 0 0 1px rgba(255,255,255,.12) inset;}
+
+#ovLeft,#ovRight,#ovLayerDock{display:none;flex-direction:column;position:absolute;z-index:30;border-radius:10px;
+  background:linear-gradient(180deg, rgba(9,24,48,.88) 0%, rgba(6,16,34,.80) 100%);
+  border:1px solid rgba(74,180,255,.22);
+  box-shadow:0 10px 44px rgba(0,0,0,.55), 0 0 34px rgba(30,120,255,.07), 0 0 0 1px rgba(0,0,0,.35) inset;
+  backdrop-filter:blur(15px) saturate(125%);-webkit-backdrop-filter:blur(15px) saturate(125%);
+  overflow:hidden;}
+#ovLeft{left:16px;top:84px;width:258px;height:900px;}
+#ovRight{left:1646px;top:84px;width:258px;height:524px;}
+#ovLayerDock{left:1646px;top:620px;width:258px;height:364px;z-index:34;}
+#stage.ov-on #ovLeft,#stage.ov-on #ovRight,#stage.ov-on #ovLayerDock{display:flex;}
+#stage.ov-on #leftPanel,#stage.ov-on #rightPanel{display:none!important;}
+#stage.ov-on #drawer{display:none!important;}
+#stage.ov-on #btnLayer{display:none!important;}
+
+.ov-bd{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 12px 10px;scrollbar-width:thin;}
+.ov-bd::-webkit-scrollbar{width:5px;}
+.ov-bd::-webkit-scrollbar-thumb{background:rgba(74,180,255,.28);border-radius:3px;}
+
+.ovs-card{position:relative;padding:14px 13px 12px 15px;border-radius:10px;margin-bottom:13px;
+  background:linear-gradient(155deg, rgba(20,58,104,.62) 0%, rgba(8,24,48,.55) 100%);
+  border:1px solid rgba(74,180,255,.20);
+  box-shadow:0 4px 20px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.02) inset;}
+.ovs-card:last-of-type{margin-bottom:10px;}
+.ovs-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 2px 2px 0;
+  background:linear-gradient(180deg,#5fe6ff,#2f7bff);box-shadow:0 0 10px rgba(56,225,255,.6);}
+.ovs-card.rose::before{background:linear-gradient(180deg,#ff9aa8,#e5485f);box-shadow:0 0 10px rgba(255,90,110,.55);}
+.ovs-card.amber::before{background:linear-gradient(180deg,#ffd27a,#e08a1e);box-shadow:0 0 10px rgba(255,170,60,.55);}
+.ovs-card.blue::before{background:linear-gradient(180deg,#8fd0ff,#2f7bff);box-shadow:0 0 10px rgba(56,225,255,.5);}
+.ovs-card.teal::before{background:linear-gradient(180deg,#8ff0dc,#17a98f);box-shadow:0 0 10px rgba(50,220,180,.5);}
+
+.ov-chd{display:flex;align-items:center;gap:8px;}
+.ov-chd .t{font-size:15px;font-weight:700;letter-spacing:2px;color:#d9efff;}
+.ov-chd .tag{margin-left:auto;font-size:10px;letter-spacing:1px;color:#8fc0e6;border:1px solid rgba(74,180,255,.25);
+  padding:2px 6px;border-radius:3px;background:rgba(10,30,60,.4);white-space:nowrap;}
+.ov-chd .tag.rose{color:#ffb3bd;border-color:rgba(255,120,130,.35);background:rgba(70,18,28,.35);}
+.ov-chd .tag.amber{color:#ffd08a;border-color:rgba(255,180,90,.35);background:rgba(60,36,10,.35);}
+
+.ov-numrow{display:flex;align-items:baseline;gap:7px;margin:11px 0 2px;}
+.ov-numrow b{font-family:var(--font-num);font-size:54px;line-height:1;font-weight:800;letter-spacing:1px;color:#d9f2ff;
+  text-shadow:0 0 22px rgba(56,225,255,.4);}
+.ovs-card.rose .ov-numrow b{color:#ffd7dc;text-shadow:0 0 22px rgba(255,90,110,.45);}
+.ovs-card.amber .ov-numrow b{color:#ffe1a6;text-shadow:0 0 22px rgba(255,170,60,.42);}
+.ovs-card.blue .ov-numrow b{color:#cfeaff;text-shadow:0 0 22px rgba(80,170,255,.45);}
+.ovs-card.teal .ov-numrow b{color:#c9fff3;text-shadow:0 0 22px rgba(45,215,180,.42);}
+.ov-numrow .u{font-size:12px;color:#8fb2d4;letter-spacing:1px;}
+.ov-numrow .note{margin-left:auto;font-size:10.5px;color:#7fa3c9;letter-spacing:.5px;text-align:right;line-height:1.45;}
+
+.ov-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0 9px;}
+.ov-split.tri{grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 9px;}
+.ov-kv{padding:8px 9px;border-radius:8px;background:rgba(8,24,50,.55);border:1px solid rgba(74,180,255,.14);}
+.ov-kv .k{font-size:11px;color:#82a6ca;letter-spacing:1px;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.ov-kv .k i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;}
+.ov-kv .v{font-family:var(--font-num);font-size:24px;font-weight:700;line-height:1.15;margin-top:3px;color:#d8f0ff;}
+.ov-kv .v small{font-family:var(--font-cn);font-size:10.5px;font-weight:400;color:#7fa3c9;margin-left:3px;}
+.ov-kv.done .v{color:#6ff0d0;}
+.ov-kv.todo .v{color:#ff9aa6;}
+.ov-split.tri .ov-kv{padding:7px 6px;text-align:center;}
+.ov-split.tri .ov-kv .k{justify-content:center;}
+.ov-split.tri .ov-kv .v{font-size:20px;}
+
+.ov-prog{height:6px;border-radius:3px;background:rgba(8,26,52,.9);overflow:hidden;margin:2px 0 5px;}
+.ov-prog i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#1b8fd0,#38e1ff);box-shadow:0 0 8px rgba(56,225,255,.45);}
+.ovs-card.rose .ov-prog i{background:linear-gradient(90deg,#b5344b,#ff7d8f);}
+.ovs-card.amber .ov-prog i{background:linear-gradient(90deg,#b87b1a,#ffc266);}
+.ov-subline{display:flex;justify-content:space-between;font-size:10.5px;color:#6f93b8;}
+
+.ov-mini{font-size:11px;color:#7f9fbe;letter-spacing:1px;margin:12px 0 7px;display:flex;align-items:center;gap:6px;}
+.ov-mini::after{content:"";flex:1;height:1px;background:rgba(74,180,255,.14);}
+.ov-rows{display:flex;flex-direction:column;gap:8px;}
+.ov-row{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#a9c8e6;}
+.ov-row .nm{width:88px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ov-row .bar{flex:1;height:5px;border-radius:3px;background:rgba(8,26,52,.9);overflow:hidden;}
+.ov-row .bar i{display:block;height:100%;border-radius:3px;opacity:.95;}
+.ov-row b{width:26px;text-align:right;font-family:var(--font-num);font-size:12px;font-weight:700;color:#d6efff;flex:none;}
+
+.ov-statusline{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:6px 0 7px;padding:5px 9px;border-radius:8px;
+  background:rgba(8,24,50,.55);border:1px solid rgba(74,180,255,.14);font-size:11px;color:#9fc0de;white-space:nowrap;}
+.ov-statusline span{display:flex;align-items:center;gap:4px;}
+.ov-statusline i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;}
+.ov-statusline b{font-family:var(--font-num);font-size:14px;color:#e3f3ff;font-weight:700;}
+.ov-grid2,.ov-grid4{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 8px;}
+.ov-grid2 .ov-kv{padding:7px 8px;}
+.ov-grid2 .ov-kv .v{font-size:19px;margin-top:1px;}
+.ov-grid4{grid-template-columns:repeat(4,1fr);gap:6px;margin:7px 0 6px;}
+.ov-grid4 .ov-kv{padding:6px 3px;text-align:center;}
+.ov-grid4 .ov-kv .k{justify-content:center;display:block;font-size:10px;letter-spacing:0;text-align:center;}
+.ov-grid4 .ov-kv .v{font-size:19px;margin-top:2px;line-height:1.1;}
+.ov-grid4 .ov-kv .v small{font-size:9px;margin-left:1px;}
+#ovRight .ov-bd{padding:10px 11px 8px;}
+#ovRight .ovs-card{padding:9px 11px 9px 14px;margin-bottom:8px;}
+#ovRight .ov-numrow{margin:8px 0 1px;}
+#ovRight .ov-numrow b{font-size:46px;}
+#ovRight .ov-numrow .note{font-size:10px;line-height:1.4;}
+#ovRight .ov-mini{margin:6px 0 5px;}
+#ovRight .ov-rows{gap:5px;}
+#ovRight .ov-row{font-size:11px;}
+#ovRight .ov-row .nm{width:82px;}
+.ov-foot{margin-top:2px;padding:8px 10px;border-radius:7px;font-size:10.5px;line-height:1.7;color:#7e9dbb;
+  background:rgba(10,26,50,.5);border:1px dashed rgba(74,180,255,.16);}
+.ov-foot b{color:#9fc4e4;font-weight:600;}
+
+/* ---- 右下角常驻图层 ---- */
+#ovLayerDock .ovl-hd{flex:none;height:42px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;user-select:none;
+  border-bottom:1px solid rgba(74,180,255,.14);
+  background:linear-gradient(180deg, rgba(20,60,110,.55), rgba(10,30,60,.18));}
+#ovLayerDock .ovl-hd .bar{width:3px;height:16px;border-radius:2px;background:linear-gradient(180deg,#5fe6ff,#2f7bff);box-shadow:0 0 10px #38e1ff;}
+#ovLayerDock .ovl-hd h2{margin:0;font-size:15px;font-weight:700;letter-spacing:2px;color:#cfeaff;}
+#ovLayerDock .ovl-hd .sub{font-size:10px;color:#6f93b8;letter-spacing:1px;}
+#ovLayerDock .ovl-hd .fold{margin-left:auto;font-size:11px;color:#8fc0e6;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid rgba(74,180,255,.22);}
+#ovLayerDock .ovl-hd:hover .fold{background:rgba(56,225,255,.12);color:#eaf7ff;}
+#ovLayerDock.collapsed{height:auto;}
+#ovLayerDock.collapsed .ovl-bd{display:none;}
+.ovl-bd{padding:7px 11px 8px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;}
+.ovl-bd::-webkit-scrollbar{width:5px;}
+.ovl-bd::-webkit-scrollbar-thumb{background:rgba(74,180,255,.28);border-radius:3px;}
+.ovl-row{display:flex;align-items:center;gap:7px;padding:4px 4px;border-radius:5px;font-size:12px;color:#d6ecff;cursor:pointer;line-height:1.2;}
+.ovl-row:hover{background:rgba(30,80,140,.26);}
+.ovl-row input{appearance:none;-webkit-appearance:none;flex:none;width:13px;height:13px;border-radius:3px;cursor:pointer;
+  border:1px solid rgba(74,180,255,.5);background:rgba(10,30,60,.85);position:relative;margin:0;}
+.ovl-row input:checked{background:#38e1ff;border-color:#38e1ff;box-shadow:0 0 8px rgba(56,225,255,.55);}
+.ovl-row input:checked::after{content:"";position:absolute;left:3.6px;top:1px;width:3px;height:6px;
+  border:2px solid #04182c;border-top:0;border-left:0;transform:rotate(42deg);}
+.ovl-row input:indeterminate{background:rgba(56,225,255,.45);border-color:#38e1ff;}
+.ovl-row input:indeterminate::after{content:"";position:absolute;left:2.5px;top:5px;width:6px;height:2px;background:#04182c;border-radius:1px;}
+.ovl-row .sw{width:7px;height:7px;border-radius:2px;flex:none;}
+.ovl-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px;}
+.ovl-row .cnt{font-family:var(--font-num);font-size:10.5px;color:#7fa3c9;flex:none;}
+.ovl-row.grp{font-weight:700;color:#eaf7ff;font-size:13px;letter-spacing:1px;padding:4px 4px;}
+.ovl-row.grp .cnt{font-family:var(--font-cn);font-weight:400;font-size:10px;}
+.ovl-kids{margin:0 0 1px 18px;border-left:1px dashed rgba(74,180,255,.20);padding-left:8px;}
+.ovl-kids .ovl-row{font-size:11.5px;color:#b9d6f0;padding:2.5px 4px;}
+.ovl-kids .ovl-row .cnt{font-size:10px;}
+.ovl-note{margin-top:5px;padding:5px 8px;border-radius:5px;font-size:10px;line-height:1.5;color:#7e9dbb;
+  background:rgba(10,26,50,.5);border:1px dashed rgba(74,180,255,.16);}
+
+</style>
 </head>
 <body>
 <div id="viewport">
@@ -966,7 +1110,7 @@
 
     <!-- ================= GUIDE ================= -->
     <div class="ov show" id="guideOverlay">
-      <div class="ov-card">
+      <div class="ovs-card">
         <h3>操作引导</h3>
         <div class="sub">拖拽 / 滚轮 / 双击可交互，快捷键见帮助（H）</div>
         <div class="guide-item">
@@ -989,7 +1133,7 @@
 
     <!-- ================= HELP ================= -->
     <div class="ov" id="helpOverlay">
-      <div class="ov-card">
+      <div class="ovs-card">
         <h3>操作帮助</h3>
         <div class="sub">快捷键与交互说明</div>
         <div class="help-grid">
@@ -7225,6 +7369,378 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   openEmergencyModal: openEmergencyModal, closeEmergencyModal: closeEmergencyModal,
   openCamModal: openCamModal, closeCamModal: closeCamModal, switchMainPlot: switchMainPlot,
   highlightStation: highlightStation };
+
+/* =====================================================================
+   v14 总体态势原型（原型层：不改动原有辖区管理逻辑，只新增模式与图层）
+   ===================================================================== */
+(function () {
+  const stageEl = document.getElementById('stage');
+  const topbarBrand = document.querySelector('#topbar .brand');
+  const brandSub = topbarBrand && topbarBrand.querySelector('.sub');
+  const legendEl = document.getElementById('legend');
+  if (!stageEl || !topbarBrand) return;
+
+  /* ---------- 1. 顶栏模式切换（总体态势 / 辖区管理） ---------- */
+  topbarBrand.insertAdjacentHTML('afterend',
+    '<div class="mode-switch" id="modeSwitch">' +
+      '<button class="mode-btn on" data-mode="overview" title="领导参观 · 总体态势一屏总览">总体态势</button>' +
+      '<button class="mode-btn" data-mode="jurisdiction" title="辖区管理 · 原有三维下钻页面">辖区管理</button>' +
+    '</div>');
+
+  /* ---------- 2. 场所 / 预警 图层定义（原型演示点位，坐标为场景示意） ---------- */
+  const OV_PLACE_DEFS = [
+    { key: 'school',   label: '学校',     count: 6,  color: '#ffd166', hex: 0xffd166, text: '#ffe4a3', bg: 'rgba(46,34,8,0.88)',   border: 'rgba(255,209,102,0.55)' },
+    { key: 'hospital', label: '医院',     count: 3,  color: '#ff8fa3', hex: 0xff8fa3, text: '#ffd3dc', bg: 'rgba(50,14,24,0.88)',  border: 'rgba(255,143,163,0.55)' },
+    { key: 'police',   label: '派出所',   count: 5,  color: '#5fe0ff' },
+    { key: 'post',     label: '警务站',   count: 8,  color: '#38e1ff', hex: 0x5fe0ff, text: '#c7f2ff', bg: 'rgba(6,26,50,0.88)',   border: 'rgba(95,224,255,0.55)' },
+    { key: 'gov',      label: '政府单位', count: 4,  color: '#b9a8ff', hex: 0xb9a8ff, text: '#e2dbff', bg: 'rgba(26,18,56,0.88)',  border: 'rgba(185,168,255,0.55)' },
+    { key: 'hotel',    label: '宾馆酒店', count: 5,  color: '#ffb057', hex: 0xffb057, text: '#ffe0b5', bg: 'rgba(46,26,8,0.88)',   border: 'rgba(255,176,87,0.55)' },
+    { key: 'grid',     label: '网格',     count: 12, color: '#5fe0b8', hex: 0x5fe0b8, text: '#c6fff0', bg: 'rgba(6,34,28,0.88)',   border: 'rgba(95,224,184,0.5)' }
+  ];
+  const OV_POINTS = {
+    school: [
+      ['开发区第一中学', -52, -66], ['开发区实验小学', 18, -66], ['新世纪中学', 70, -58],
+      ['东方大学城附属学校', -82, -52], ['憩园小学', 62, 46], ['开发区幼儿园', -66, 44]
+    ],
+    hospital: [
+      ['开发区人民医院', 48, 42], ['东区社区卫生服务中心', 76, -14], ['西区社区卫生服务中心', -86, -4]
+    ],
+    post: [
+      ['云鹏道警务站', -64, -36], ['大学里警务站', -4, -72], ['东区警务站', 56, -44], ['憩园警务站', 72, 18],
+      ['环区警务站', 0, 62], ['西区警务站', -62, 24], ['丝路警务站', -40, 68], ['金源道警务站', 40, 32]
+    ],
+    gov: [
+      ['开发区管委会', -22, 74], ['政务服务中心', 22, 74], ['开发区检察院', 48, 58], ['公安分局', -54, 58]
+    ],
+    hotel: [
+      ['云景国际酒店', 4, -58], ['东方之珠大酒店', -44, -50], ['憩园宾馆', 76, 34], ['金源商务酒店', -82, 30], ['大学城快捷酒店', 18, 60]
+    ],
+    grid: [
+      ['网格01', -44, -40], ['网格02', 0, -68], ['网格03', 44, -50], ['网格04', -58, 2],
+      ['网格05', 56, 24], ['网格06', -44, 44], ['网格07', 2, 52], ['网格08', 44, 46],
+      ['网格09', -84, -38], ['网格10', 84, -40], ['网格11', -90, 40], ['网格12', 88, 64]
+    ]
+  };
+  const OV_WARN_POINTS = [
+    ['预警 · 重点人员出现', -52, -34], ['预警 · 矛盾纠纷升级', 40, -42], ['预警 · 异常聚集', 56, 30],
+    ['预警 · 重点人员出现', -72, 34], ['预警 · 矛盾纠纷升级', -2, 46], ['预警 · 异常聚集', 68, 8]
+  ];
+
+  /* ---------- 3. 场景内新增原型标记（不加入拾取列表，避免干扰原交互） ---------- */
+  const ovPlaceRoot = new THREE.Group();
+  ovPlaceRoot.name = 'OV_PLACES';
+  rootL1.add(ovPlaceRoot);
+
+  function ovMarker(parent, name, x, z, st, small) {
+    const node = new THREE.Group();
+    node.position.set(x, 1.5, z);
+    const col = new THREE.Color(st.hex);
+    const matSolid = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92 });
+    const matSoft = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, depthWrite: false });
+
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(small ? 0.9 : 1.4, small ? 1.1 : 1.8, small ? 0.35 : 0.6, 8), matSolid);
+    base.position.y = small ? 0.18 : 0.3;
+    node.add(base);
+
+    const stemH = small ? 1.8 : 3.6;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, stemH, 6), matSoft);
+    stem.position.y = stemH / 2 + 0.4;
+    node.add(stem);
+
+    const orb = new THREE.Mesh(
+      st.shape === 'diamond' ? new THREE.OctahedronGeometry(small ? 0.5 : 0.85, 0) : new THREE.SphereGeometry(small ? 0.45 : 0.72, 12, 10),
+      matSolid
+    );
+    orb.position.y = stemH + 0.65;
+    node.add(orb);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(small ? 1.4 : 2.1, small ? 1.7 : 2.55, 28),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.34, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.03;
+    node.add(ring);
+
+    const lb = makeLabel(name, {
+      height: small ? 2.5 : 3.0, fontSize: small ? 26 : 30, color: st.text, bg: st.bg, border: st.border,
+      padX: small ? 12 : 14, padY: small ? 6 : 8
+    });
+    lb.position.set(0, stemH + (small ? 2.0 : 2.5), 0);
+    node.add(lb);
+
+    parent.add(node);
+  }
+
+  const ovPlaceGroups = {};
+  OV_PLACE_DEFS.forEach(function (def) {
+    if (def.key === 'police') { ovPlaceGroups.police = L1.poi; return; }
+    const g = new THREE.Group();
+    g.name = 'OV_PLACE_' + def.key;
+    (OV_POINTS[def.key] || []).forEach(function (p) { ovMarker(g, p[0], p[1], p[2], def, def.key === 'grid'); });
+    ovPlaceRoot.add(g);
+    ovPlaceGroups[def.key] = g;
+  });
+
+  const ovWarnGroup = new THREE.Group();
+  ovWarnGroup.name = 'OV_WARN';
+  rootL1.add(ovWarnGroup);
+  OV_WARN_POINTS.forEach(function (p) {
+    ovMarker(ovWarnGroup, p[0], p[1], p[2], {
+      hex: 0xffb347, shape: 'diamond', text: '#ffd9a0', bg: 'rgba(46,24,6,0.9)', border: 'rgba(255,170,80,0.62)'
+    }, false);
+  });
+
+  /* ---------- 4. 左侧：今日警情 + 预警信息 ---------- */
+  const ovLeft = document.createElement('aside');
+  ovLeft.id = 'ovLeft';
+  ovLeft.innerHTML =
+    '<div class="panel-hd"><span class="bar"></span><h2>今日态势</h2><span class="tag">总体态势</span></div>' +
+    '<div class="ov-bd">' +
+      '<section class="ovs-card rose">' +
+        '<div class="ov-chd"><span class="t">今日警情</span><span class="tag rose">110 接处警</span></div>' +
+        '<div class="ov-numrow"><b data-ovnum="128">0</b><span class="u">起</span><span class="note">今日累计</span></div>' +
+        '<div class="ov-split">' +
+          '<div class="ov-kv done"><div class="k"><i style="background:#5fe0b8"></i>已处置</div><div class="v"><span data-ovnum="96">0</span><small>起</small></div></div>' +
+          '<div class="ov-kv todo"><div class="k"><i style="background:#ff8f9c"></i>待处置</div><div class="v"><span data-ovnum="32">0</span><small>起</small></div></div>' +
+        '</div>' +
+        '<div class="ov-prog"><i style="width:75%"></i></div>' +
+        '<div class="ov-subline"><span>处置率 75.0%</span><span>含处置中 14 起</span></div>' +
+        '<div class="ov-mini">警情类型</div>' +
+        '<div class="ov-rows">' +
+          '<div class="ov-row"><span class="nm">矛盾纠纷</span><span class="bar"><i style="width:100%;background:linear-gradient(90deg,rgba(255,143,92,.45),#ff9a66)"></i></span><b>42</b></div>' +
+          '<div class="ov-row"><span class="nm">群众求助</span><span class="bar"><i style="width:74%;background:linear-gradient(90deg,rgba(56,225,255,.4),#38e1ff)"></i></span><b>31</b></div>' +
+          '<div class="ov-row"><span class="nm">治安警情</span><span class="bar"><i style="width:57%;background:linear-gradient(90deg,rgba(255,107,129,.4),#ff7f93)"></i></span><b>24</b></div>' +
+          '<div class="ov-row"><span class="nm">交通警情</span><span class="bar"><i style="width:43%;background:linear-gradient(90deg,rgba(95,224,184,.4),#5fe0b8)"></i></span><b>18</b></div>' +
+          '<div class="ov-row"><span class="nm">其他</span><span class="bar"><i style="width:31%;background:linear-gradient(90deg,rgba(143,169,196,.35),#9db4cf)"></i></span><b>13</b></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="ovs-card amber">' +
+        '<div class="ov-chd"><span class="t">预警信息</span><span class="tag amber">预警中心</span></div>' +
+        '<div class="ov-numrow"><b data-ovnum="17">0</b><span class="u">条</span><span class="note">今日产生</span></div>' +
+        '<div class="ov-split">' +
+          '<div class="ov-kv done"><div class="k"><i style="background:#5fe0b8"></i>已处置</div><div class="v"><span data-ovnum="12">0</span><small>条</small></div></div>' +
+          '<div class="ov-kv todo"><div class="k"><i style="background:#ffb347"></i>待处置</div><div class="v"><span data-ovnum="5">0</span><small>条</small></div></div>' +
+        '</div>' +
+        '<div class="ov-prog"><i style="width:70.6%"></i></div>' +
+        '<div class="ov-subline"><span>处置率 70.6%</span><span>研判 · 自动碰撞</span></div>' +
+        '<div class="ov-mini">预警类型</div>' +
+        '<div class="ov-rows">' +
+          '<div class="ov-row"><span class="nm">重点人员预警</span><span class="bar"><i style="width:100%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>6</b></div>' +
+          '<div class="ov-row"><span class="nm">矛盾纠纷预警</span><span class="bar"><i style="width:83%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>5</b></div>' +
+          '<div class="ov-row"><span class="nm">异常聚集预警</span><span class="bar"><i style="width:50%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>3</b></div>' +
+          '<div class="ov-row"><span class="nm">其他预警</span><span class="bar"><i style="width:50%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>3</b></div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="ov-foot"><b>口径说明</b><br>今日警情＝110 接处警推送；预警信息＝预警中心分析研判与自动碰撞产生。<br>原型演示数据，非真实统计。</div>' +
+    '</div>';
+  stageEl.insertBefore(ovLeft, document.getElementById('drawer'));
+
+  /* ---------- 5. 右侧：警力在岗总数 + 网格员总览 ---------- */
+  const ovRight = document.createElement('aside');
+  ovRight.id = 'ovRight';
+  ovRight.innerHTML =
+    '<div class="panel-hd"><span class="bar"></span><h2>警力与网格</h2><span class="tag">今日在岗</span></div>' +
+    '<div class="ov-bd">' +
+      '<section class="ovs-card blue">' +
+        '<div class="ov-chd"><span class="t">警力在岗总数</span><span class="tag">实时</span></div>' +
+        '<div class="ov-numrow"><b data-ovnum="326">0</b><span class="u">人</span><span class="note">编制 412 人<br>在岗率 79.1%</span></div>' +
+        '<div class="ov-statusline"><span><i style="background:#38e1ff"></i>在巡 <b>132</b></span><span><i style="background:#ffd166"></i>备勤 <b>96</b></span><span><i style="background:#8fa9c4"></i>值守 <b>98</b></span></div>' +
+        '<div class="ov-mini">按辖区分布</div>' +
+        '<div class="ov-rows">' +
+          '<div class="ov-row"><span class="nm">云鹏道派出所</span><span class="bar"><i style="width:100%;background:linear-gradient(90deg,rgba(56,225,255,.35),#38e1ff)"></i></span><b>82</b></div>' +
+          '<div class="ov-row"><span class="nm">东区派出所</span><span class="bar"><i style="width:90%;background:linear-gradient(90deg,rgba(56,225,255,.35),#38e1ff)"></i></span><b>74</b></div>' +
+          '<div class="ov-row"><span class="nm">西区派出所</span><span class="bar"><i style="width:77%;background:linear-gradient(90deg,rgba(56,225,255,.35),#38e1ff)"></i></span><b>63</b></div>' +
+          '<div class="ov-row"><span class="nm">环区派出所</span><span class="bar"><i style="width:70%;background:linear-gradient(90deg,rgba(56,225,255,.35),#38e1ff)"></i></span><b>57</b></div>' +
+          '<div class="ov-row"><span class="nm">丝路派出所</span><span class="bar"><i style="width:61%;background:linear-gradient(90deg,rgba(56,225,255,.35),#38e1ff)"></i></span><b>50</b></div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="ovs-card teal">' +
+        '<div class="ov-chd"><span class="t">网格员总览</span><span class="tag">网格化</span></div>' +
+        '<div class="ov-numrow"><b data-ovnum="86">0</b><span class="u">人</span><span class="note">在岗 74 人<br>覆盖 23 个网格</span></div>' +
+        '<div class="ov-grid4">' +
+          '<div class="ov-kv"><div class="k">专职</div><div class="v">52</div></div>' +
+          '<div class="ov-kv"><div class="k">兼职</div><div class="v">34</div></div>' +
+          '<div class="ov-kv"><div class="k">上报</div><div class="v">31<small>件</small></div></div>' +
+          '<div class="ov-kv"><div class="k">办结</div><div class="v">27<small>件</small></div></div>' +
+        '</div>' +
+        '<div class="ov-subline"><span>办结率 87.1%</span><span>巡查走访 · 隐患上报</span></div>' +
+      '</section>' +
+    '</div>';
+  stageEl.insertBefore(ovRight, document.getElementById('drawer'));
+
+  /* ---------- 6. 右下角常驻图层（场所 / 警力 / 警情 / 预警 / 视频） ---------- */
+  const OV_PLACE_KEYS = OV_PLACE_DEFS.map(function (d) { return d.key; });
+  const OV_STATE = {
+    school: false, hospital: false, police: true, post: false, gov: false, hotel: false, grid: false,
+    force: true, alarm: true, warn: true, video: false
+  };
+  const OV_PLACE_TOTAL = OV_PLACE_DEFS.reduce(function (a, d) { return a + d.count; }, 0);
+
+  let placeRowsHtml = '';
+  OV_PLACE_DEFS.forEach(function (d) {
+    placeRowsHtml +=
+      '<label class="ovl-row kid"><input type="checkbox" data-ovl="' + d.key + '">' +
+      '<i class="sw" style="background:' + d.color + '"></i>' +
+      '<span class="nm">' + d.label + '</span><span class="cnt">' + d.count + '</span></label>';
+  });
+
+  const ovDock = document.createElement('div');
+  ovDock.id = 'ovLayerDock';
+  ovDock.innerHTML =
+    '<div class="ovl-hd" id="ovlHd"><span class="bar"></span><h2>图层</h2><span class="sub">右下角常驻</span><span class="fold" id="ovlFold">收起 ▴</span></div>' +
+    '<div class="ovl-bd">' +
+      '<label class="ovl-row grp"><input type="checkbox" data-ovg="place" style="margin-right:0"><span class="nm">场所</span><span class="cnt">7 类 · ' + OV_PLACE_TOTAL + ' 处</span></label>' +
+      '<div class="ovl-kids">' + placeRowsHtml + '</div>' +
+      '<label class="ovl-row grp"><input type="checkbox" data-ovl="force"><i class="sw" style="background:#5fe0b8"></i><span class="nm">警力</span><span class="cnt">巡逻组</span></label>' +
+      '<label class="ovl-row grp"><input type="checkbox" data-ovl="alarm"><i class="sw" style="background:#ff7a5c"></i><span class="nm">警情</span><span class="cnt">今日散点</span></label>' +
+      '<label class="ovl-row grp"><input type="checkbox" data-ovl="warn"><i class="sw" style="background:#ffb347"></i><span class="nm">预警</span><span class="cnt">研判碰撞</span></label>' +
+      '<label class="ovl-row grp"><input type="checkbox" data-ovl="video"><i class="sw" style="background:#7fe6ff"></i><span class="nm">视频</span><span class="cnt">监控 · 卡口</span></label>' +
+      '<div class="ovl-note">整组开关 · 单项勾选 · 取消即隐藏（类比高德图层）；默认仅保留核心图层。</div>' +
+    '</div>';
+  stageEl.appendChild(ovDock);
+
+  let ovMode = 'overview';
+
+  function ovSetArr(code, on) {
+    (layerGroups[code] || []).forEach(function (o) { o.visible = !!on; });
+  }
+  function ovApplyLayers() {
+    if (ovMode !== 'overview') return;
+    OV_PLACE_KEYS.forEach(function (k) {
+      const g = ovPlaceGroups[k];
+      if (g) g.visible = !!OV_STATE[k];
+    });
+    ovPlaceRoot.visible = true;
+    ovWarnGroup.visible = !!OV_STATE.warn;
+    ovSetArr('L1_FORCE', OV_STATE.force);
+    ovSetArr('L1_ALARM', OV_STATE.alarm);
+    ovSetArr('L1_DEVICE', OV_STATE.video);
+  }
+  function ovSyncLayerUI() {
+    ovDock.querySelectorAll('input[data-ovl]').forEach(function (cb) {
+      cb.checked = !!OV_STATE[cb.getAttribute('data-ovl')];
+    });
+    const cbPlace = ovDock.querySelector('input[data-ovg="place"]');
+    const on = OV_PLACE_KEYS.filter(function (k) { return OV_STATE[k]; }).length;
+    cbPlace.checked = on === OV_PLACE_KEYS.length;
+    cbPlace.indeterminate = on > 0 && on < OV_PLACE_KEYS.length;
+  }
+
+  ovDock.addEventListener('change', function (e) {
+    const t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    const g = t.getAttribute('data-ovg');
+    const k = t.getAttribute('data-ovl');
+    if (g === 'place') {
+      OV_PLACE_KEYS.forEach(function (key) { OV_STATE[key] = t.checked; });
+    } else if (k) {
+      OV_STATE[k] = t.checked;
+    } else return;
+    ovApplyLayers();
+    ovSyncLayerUI();
+  });
+
+  const ovlHd = document.getElementById('ovlHd');
+  const ovlFold = document.getElementById('ovlFold');
+  ovlHd.addEventListener('click', function () {
+    const collapsed = ovDock.classList.toggle('collapsed');
+    ovlFold.textContent = collapsed ? '展开 ▾' : '收起 ▴';
+  });
+
+  /* ---------- 7. 图例 ---------- */
+  function ovLg(color, text, round) {
+    return '<span class="lg"><em class="' + (round ? 'rnd' : '') + '" style="background:' + color + ';box-shadow:0 0 8px ' + color + '"></em>' + text + '</span>';
+  }
+  function ovLegendHTML() {
+    return ovLg('#9fb8ff', '场所') + ovLg('#5fe0b8', '警力', true) + ovLg('#ff7a5c', '警情', true) +
+           ovLg('#ffb347', '预警', true) + ovLg('#7fe6ff', '视频', true);
+  }
+
+  /* ---------- 8. 数字滚动 ---------- */
+  let ovRollRaf = 0;
+  function ovRollNums() {
+    cancelAnimationFrame(ovRollRaf);
+    const els = [].slice.call(document.querySelectorAll('#ovLeft [data-ovnum], #ovRight [data-ovnum]'));
+    els.forEach(function (el) { el.textContent = '0'; });
+    const t0 = performance.now(), dur = 900;
+    function step(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      els.forEach(function (el) {
+        const to = parseFloat(el.getAttribute('data-ovnum')) || 0;
+        el.textContent = String(Math.round(to * e));
+      });
+      if (t < 1) ovRollRaf = requestAnimationFrame(step);
+    }
+    ovRollRaf = requestAnimationFrame(step);
+  }
+
+  /* ---------- 9. 模式切换 ---------- */
+  function ovSetMode(mode, initial) {
+    ovMode = mode;
+    const isOv = mode === 'overview';
+    stageEl.classList.toggle('ov-on', isOv);
+    document.querySelectorAll('#modeSwitch .mode-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mode') === mode);
+    });
+
+    if (isOv) {
+      const lp = document.getElementById('layerPanel');
+      if (lp) lp.classList.remove('show');
+      if (!initial) {
+        if (state.tour) stopTour();
+        if (state.level !== 1) goLevel(1, { force: true });
+        resetOrbitImmediate(1);
+        applyOrbitToCamera();
+        elDrawer.classList.remove('show');
+        hideTooltip();
+      }
+      brandSub.textContent = '总体态势 · 一屏总览';
+      legendEl.innerHTML = ovLegendHTML();
+      ovApplyLayers();
+      ovSyncLayerUI();
+      ovRollNums();
+    } else {
+      brandSub.textContent = '派出所数据汇聚对比';
+      ovPlaceRoot.visible = false;
+      ovWarnGroup.visible = false;
+      Object.keys(layerGroups).forEach(function (code) {
+        layerGroups[code].forEach(function (o) { o.visible = true; });
+      });
+      renderLegend();
+      renderCrumbs();
+      renderRight();
+      renderRank();
+      $$('input[data-layer]').forEach(function (cb) { cb.checked = true; });
+      hideTooltip();
+    }
+  }
+
+  document.getElementById('modeSwitch').addEventListener('click', function (e) {
+    const b = e.target.closest ? e.target.closest('.mode-btn') : null;
+    if (!b) return;
+    const m = b.getAttribute('data-mode');
+    if (m === ovMode) return;
+    ovSetMode(m, false);
+  });
+
+  /* ---------- 10. 隐藏图层不再响应拾取（原 pickAt 不检查可见性） ---------- */
+  function ovVisChain(o) {
+    let n = o;
+    while (n) { if (n.visible === false) return false; n = n.parent; }
+    return true;
+  }
+  const ovRawPickAt = pickAt;
+  pickAt = function (evt) {
+    const hit = ovRawPickAt(evt);
+    if (hit && hit.obj && !ovVisChain(hit.obj)) return null;
+    return hit;
+  };
+
+  /* ---------- 11. 默认进入总体态势 ---------- */
+  ovSetMode('overview', true);
+})();
 
 })();
 </script>
