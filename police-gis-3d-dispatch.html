@@ -2250,6 +2250,12 @@ rootL1.name = 'L1'; rootL2.name = 'L2'; rootL3.name = 'L3';
 scene.add(rootL1, rootL2, rootL3);
 
 const layerGroups = {};
+/* 图层字典开关状态：按 layerCode 记忆；图层面板只渲染当前层级对应的图层 */
+const layerSwitchOn = {};
+function isLayerSwitchOn(code) {
+  if (layerSwitchOn[code] === undefined) layerSwitchOn[code] = true;
+  return layerSwitchOn[code];
+}
 
 function regLayer(code, obj) {
   if (!layerGroups[code]) layerGroups[code] = [];
@@ -6123,29 +6129,30 @@ function renderLayerPanel() {
     { key: 'L2', title: 'L2 小区层' },
     { key: 'L3', title: 'L3 楼栋层' }
   ];
-  let html = '';
-  groups.forEach(function (grp) {
-    html += '<div class="lp-group">' + grp.title + '</div>';
-    html += '<div class="lp-grid">';
-    DATA.layers.filter(function (l) { return l.group === grp.key; }).forEach(function (l) {
-      html += '<div class="lp-row">' +
-        '<input type="checkbox" checked data-layer="' + l.layerCode + '">' +
-        '<span class="nm">' + l.layerName + '</span>' +
-        '<span class="sc">' + l.source + '</span>' +
-        '<span class="fr">' + l.refresh + '</span>' +
-      '</div>';
-    });
-    html += '</div>';
+  /* 只显示当前所在层级对应的图层字典开关 */
+  const lv = clamp(state.level | 0, 1, 3);
+  const grp = groups[lv - 1];
+  let html = '<div class="lp-group">' + grp.title + '</div>';
+  html += '<div class="lp-grid">';
+  DATA.layers.filter(function (l) { return l.group === grp.key; }).forEach(function (l) {
+    html += '<div class="lp-row">' +
+      '<input type="checkbox"' + (isLayerSwitchOn(l.layerCode) ? ' checked' : '') + ' data-layer="' + l.layerCode + '">' +
+      '<span class="nm">' + l.layerName + '</span>' +
+      '<span class="sc">' + l.source + '</span>' +
+      '<span class="fr">' + l.refresh + '</span>' +
+    '</div>';
   });
+  html += '</div>';
   html += '<div class="lp-note">' +
-          '数据来源为 GIS 一张图服务图层，按业务字段结构组织；<br>' +
-          '更新频率为对应图层的汇出周期。' +
+          '当前仅显示本层级（' + grp.title + '）对应的图层开关；<br>' +
+          '切换层级后自动切换为该层级的图层开关。' +
           '</div>';
   body.innerHTML = html;
 
   $$('input[data-layer]', body).forEach(function (cb) {
     cb.addEventListener('change', function () {
       const code = cb.getAttribute('data-layer');
+      layerSwitchOn[code] = cb.checked;
       const arr = layerGroups[code];
       if (!arr) return;
       arr.forEach(function (o) { o.visible = cb.checked; });
@@ -6471,6 +6478,7 @@ function goLevel(n, opt) {
   renderCrumbs();
   renderLegend();
   renderRank();
+  renderLayerPanel();
   updateEnterButton();
 
   /* 手动切层（非巡演、非内部保持）时退出巡演 */
@@ -7034,11 +7042,12 @@ function resetAll() {
   if (L2.plotNodes) switchMainPlot('XQ001', { noFly: true, instant: true });
   resetOrbitImmediate(1);
   renderRight(); renderCrumbs(); renderLegend(); renderRank(); updateEnterButton();
-  $$('input[data-layer]').forEach(function (cb) {
-    cb.checked = true;
-    const arr = layerGroups[cb.getAttribute('data-layer')];
+  DATA.layers.forEach(function (l) {
+    layerSwitchOn[l.layerCode] = true;
+    const arr = layerGroups[l.layerCode];
     if (arr) arr.forEach(function (o) { o.visible = true; });
   });
+  renderLayerPanel();
   showToast('已复位视角与层级');
 }
 
@@ -8442,11 +8451,12 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       Object.keys(layerGroups).forEach(function (code) {
         layerGroups[code].forEach(function (o) { o.visible = true; });
       });
+      DATA.layers.forEach(function (l) { layerSwitchOn[l.layerCode] = true; });
+      renderLayerPanel();
       renderLegend();
       renderCrumbs();
       renderRight();
       renderRank();
-      $$('input[data-layer]').forEach(function (cb) { cb.checked = true; });
       hideTooltip();
     }
   }
