@@ -125,13 +125,6 @@
     padding:5px 10px;border-radius:5px;
   }
   #scalebadge b{color:#ffd27a;font-weight:600;}
-  /* v9 真实底图来源标识（随 1920×1080 舞台等比缩放） */
-  #geoAttrib{
-    position:absolute;left:16px;bottom:14px;z-index:5;
-    font-size:11px;line-height:1;color:#7f9fc0;letter-spacing:.4px;pointer-events:none;
-    background:rgba(4,14,30,.62);border:1px solid rgba(74,180,255,.16);
-    padding:5px 9px;border-radius:4px;
-  }
   #enterBtn{
     position:absolute;left:50%;bottom:26px;transform:translate(-50%,14px);
     padding:11px 30px;border-radius:8px;cursor:pointer;opacity:0;pointer-events:none;
@@ -829,7 +822,6 @@
     <div id="view3d">
       <div id="compass"><i></i><span>北</span></div>
       <div id="scalebadge">比例尺 <b>1:2000</b></div>
-      <div id="geoAttrib">底图加载中…</div>
       <button id="enterBtn">进入<small>双击</small></button>
     </div>
 
@@ -1080,97 +1072,6 @@ function $(sel, root) { return (root || document).querySelector(sel); }
 function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
 /* =====================================================================
-   1.5 真实地理底图配准（v9 · 高德瓦片直连，无需 Key）
-   ---------------------------------------------------------------------
-   坐标系：GCJ-02（高德/腾讯地图一致），1 场景单位 = 10 米，
-   场景原点 (0,0) = 廊坊孔雀城大学里（39.608738,116.746186）。
-   场景 +x 指向「正东顺时针偏转 phiDeg」，使示范区网格与大学里南侧
-   滨河路/凤河走向一致；z 向南。所有示意资源统一经 toLocal 落位。
-   ===================================================================== */
-const GEO = {
-  on: true,
-  lat0: 39.608738,
-  lng0: 116.746186,
-  mpu: 10,                 // 1 场景单位 = 10 米
-  phiDeg: 2.7,             // 大学里南侧滨河路实测走向（相对正东下倾约 2.7°）
-  mLat: 111320,
-  mLng: 111320 * Math.cos(39.608738 * Math.PI / 180),
-  phi: 2.7 * Math.PI / 180,
-
-  /* 社区 / 村街真实落位（GCJ-02；[lat, lng, rx, rz]，后两项为场景尺寸） */
-  communities: {
-    '大学里东区社区': [39.60780, 116.75050, 15, 10],
-    '东方之珠社区':   [39.61451, 116.74824, 13, 9],
-    '大学城居委会':   [39.59213, 116.75237, 14, 10],
-    '憩园社区':       [39.56630, 116.76370, 14, 10],
-    '东区居委会':     [39.59700, 116.77200, 11, 8],
-    '西区居委会':     [39.59600, 116.73300, 11, 8],
-    '桐柏村':         [39.58845, 116.74475, 9, 7],
-    '堤口村':         [39.59986, 116.75038, 9, 7],
-    '上庄头村':       [39.59225, 116.75858, 8, 6],
-    '下庄头村':       [39.59618, 116.76344, 8, 6],
-    '小马房村':       [39.58780, 116.76880, 8, 6],
-    '南营村':         [39.58181, 116.79288, 8, 6],
-    '大官地村':       [39.53929, 116.78646, 9, 7],
-    '梨园村':         [39.55507, 116.73338, 8, 6],
-    '西柏村':         [39.58096, 116.72469, 8, 6],
-    '小长亭村':       [39.55735, 116.75316, 8, 6]
-  },
-
-  /* 五大派出所（PCS001 云鹏道派出所为真实地址：华祥路30号；其余为开发区分片示意） */
-  stations: {
-    PCS001: [39.584453, 116.769028],
-    PCS002: [39.602000, 116.770500],
-    PCS003: [39.574800, 116.727800],
-    PCS004: [39.560500, 116.753500],
-    PCS005: [39.555700, 116.737200]
-  },
-
-  /* 三个 3D 小区模型的真实位置与朝向（rot：在全局 phi 基础上再旋转的角度°） */
-  plots: {
-    XQ001: { lat: 39.608738, lng: 116.746186, rot: 0 },    // 廊坊孔雀城大学里（东方大学城·滨河路北）
-    XQ002: { lat: 39.566300, lng: 116.763700, rot: -5 },   // 憩园小区（友谊路99号 / 祥云道126号）
-    XQ003: { lat: 39.561963, lng: 116.770119, rot: -8 }    // 荣盛·塞纳荣府（祥云道89号 / 华祥路）
-  },
-
-  /* 指挥中心（数据流汇聚点）：东方大学城片区 */
-  hub: [39.5960, 116.7600],
-
-  /* 经纬度 → 场景坐标（东向米/南向米 → 旋转 phi 后的场景单位） */
-  toLocal: function (lat, lng) {
-    const mx = (lng - this.lng0) * this.mLng;
-    const mz = -(lat - this.lat0) * this.mLat;
-    const c = Math.cos(this.phi), s = Math.sin(this.phi);
-    return [(mx * c + mz * s) / this.mpu, (-mx * s + mz * c) / this.mpu];
-  },
-  /* 场景坐标 → 经纬度 */
-  toGeo: function (x, z) {
-    const c = Math.cos(this.phi), s = Math.sin(this.phi);
-    const mx = (x * c - z * s) * this.mpu;
-    const mz = (x * s + z * c) * this.mpu;
-    return { lat: this.lat0 - mz / this.mLat, lng: this.lng0 + mx / this.mLng };
-  },
-  /* 场景坐标 → 底图平面坐标（未旋转的东/南向米制：x 东、z 南），底图组整体 rotation.y = phi */
-  toFlat: function (lat, lng) {
-    return [((lng - this.lng0) * this.mLng) / this.mpu, -((lat - this.lat0) * this.mLat) / this.mpu];
-  },
-  /* 某缩放级别的单瓦片边长（场景单位） */
-  tileUnits: function (z) {
-    return (40075016.686 * Math.cos(this.lat0 * Math.PI / 180) / Math.pow(2, z)) / this.mpu;
-  },
-  /* 平面内绕原点旋转（与 three.js rotation.y 同向：deg>0 顺时针俯视） */
-  rotate: function (dx, dz, deg) {
-    const a = (deg || 0) * Math.PI / 180;
-    const c = Math.cos(a), s = Math.sin(a);
-    return [dx * c + dz * s, -dx * s + dz * c];
-  },
-  bounds: null,
-  anchors: {}
-};
-GEO.phi = GEO.phiDeg * Math.PI / 180;
-GEO.mLng = 111320 * Math.cos(GEO.lat0 * Math.PI / 180);
-
-/* =====================================================================
    2. 业务数据（全部内置模拟，字段结构与业务一致）
    ===================================================================== */
 const DATA = {
@@ -1280,67 +1181,6 @@ const DATA = {
   ]
 };
 
-/* ---------- v9 真实地理落位：社区/村街、派出所、街道面统一迁到真实经纬度 ---------- */
-(function relocateDataToGeo() {
-  if (!GEO.on) return;
-  DATA.communities.forEach(function (c) {
-    const g = GEO.communities[c.communityName];
-    if (!g) return;
-    const p = GEO.toLocal(g[0], g[1]);
-    c.cx = p[0]; c.cz = p[1];
-    if (g[2]) c.rx = g[2];
-    if (g[3]) c.rz = g[3];
-    c.geo = [g[0], g[1]];
-  });
-  DATA.policeStations.forEach(function (st) {
-    const g = GEO.stations[st.stationCode];
-    if (!g) return;
-    const p = GEO.toLocal(g[0], g[1]);
-    st.cx = p[0]; st.cz = p[1];
-    st.geo = [g[0], g[1]];
-  });
-  DATA.poi.forEach(function (p) {
-    const st = DATA.policeStations.filter(function (s) { return s.stationCode === p.poiCode; })[0];
-    if (st) { p.cx = st.cx; p.cz = st.cz; }
-  });
-  /* 两个街道示意面：按各自下辖社区/村街的落位包围盒生成，保证辖区统计面板仍有可用多边形 */
-  DATA.streets.forEach(function (s) {
-    const list = DATA.communities.filter(function (c) { return c.streetCode === s.streetCode; });
-    if (!list.length) return;
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-    list.forEach(function (c) {
-      x0 = Math.min(x0, c.cx - c.rx * 2); x1 = Math.max(x1, c.cx + c.rx * 2);
-      z0 = Math.min(z0, c.cz - c.rz * 2); z1 = Math.max(z1, c.cz + c.rz * 2);
-    });
-    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
-    s.polygon = [[mx - hx, mz - hz], [mx + hx, mz - hz * 1.04], [mx + hx * 0.94, mz + hz * 0.92], [mx - hx * 0.96, mz + hz], [mx - hx * 1.03, mz + hz * 0.3]];
-  });
-  const h = GEO.toLocal(GEO.hub[0], GEO.hub[1]);
-  GEO.anchors.hub = [h[0], h[1]];
-  /* 紧急事件演示点：真实落位到东方大学城商贸区（大学里与东方之珠之间的生活街区） */
-  const em = GEO.toLocal(39.6045, 116.7508);
-  GEO.anchors.emergency = [em[0], em[1]];
-  window.__geoEmergency = [em[0], em[1]];
-  /* 片区范围（用于 L1 总览相机与底图取景） */
-  let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
-  DATA.communities.concat(DATA.policeStations).forEach(function (o) {
-    bx0 = Math.min(bx0, o.cx - 10); bx1 = Math.max(bx1, o.cx + 10);
-    bz0 = Math.min(bz0, o.cz - 10); bz1 = Math.max(bz1, o.cz + 10);
-  });
-  GEO.bounds = {
-    x0: bx0, x1: bx1, z0: bz0, z1: bz1,
-    cx: (bx0 + bx1) / 2, cz: (bz0 + bz1) / 2,
-    sx: bx1 - bx0, sz: bz1 - bz0
-  };
-  /* 巡游路线：绕四个主要片区循环（替代原沿示意路网的巡逻路径） */
-  function ring(code, k) {
-    const c = DATA.communities.filter(function (x) { return x.communityName === code; })[0];
-    if (!c) return [[0, 0], [1, 0]];
-    return [[c.cx - c.rx * k, c.cz + c.rz * 0.4], [c.cx - c.rx * 0.3 * k, c.cz - c.rz * k], [c.cx + c.rx * k, c.cz - c.rz * 0.2], [c.cx + c.rx * 0.4, c.cz + c.rz * k]];
-  }
-  GEO.anchors.patrolPaths = [ring('大学里东区社区', 2.4), ring('大学城居委会', 2.2), ring('憩园社区', 2.4), ring('东方之珠社区', 2.2)];
-})();
-
 /* ---------- 小区（主演示 + 备选） ---------- */
 DATA.plots = [
   {
@@ -1395,24 +1235,6 @@ DATA.plots = [
     main: false
   }
 ];
-
-/* ---------- v9 真实地理落位：三个 3D 小区模型分别落到真实经纬度 + 按真实道路朝向旋转 ---------- */
-(function relocatePlotsToGeo() {
-  DATA.plots.forEach(function (p) {
-    const g = GEO.on ? GEO.plots[p.plotCode] : null;
-    if (!g) { p.rot = 0; return; }
-    const np = GEO.toLocal(g.lat, g.lng);
-    const ox = p.center[0], oz = p.center[1];
-    const dx = np[0] - ox, dz = np[1] - oz;
-    p.rot = g.rot || 0;
-    p.center = [np[0], np[1]];
-    p.boundary = p.boundary.map(function (pt) {
-      const r = GEO.rotate(pt[0] - ox, pt[1] - oz, p.rot);
-      return [np[0] + r[0], np[1] + r[1]];
-    });
-    p.geo = [g.lat, g.lng];
-  });
-})();
 
 /* ---------- 小区配套设施：只做「预留空地 + 标注」，不渲染实体 ---------- */
 DATA.l2Facilities = [
@@ -1491,8 +1313,6 @@ DATA.houses = [];
       for (let c = 0; c < 3; c++) {
         const floors = 6;
         const isDemo = (r * 3 + c + 1) === 3;
-        /* v9：真实底图模式下，按小区朝向旋转楼栋平面偏移，使楼排与真实道路平行 */
-        const ro = GEO.rotate((c - 1) * SX, (r === 0 ? -SZ / 2 : SZ / 2) - 1.5, plot.rot || 0);
         DATA.buildings.push({
           plotCode: plot.plotCode,
           buildingNo: (r * 3 + c + 1) + ' 号楼',
@@ -1500,8 +1320,8 @@ DATA.houses = [];
           unitNo: 1, units: 1,
           floors: floors,
           houseCount: floors * 4,
-          x: plot.center[0] + ro[0],
-          z: plot.center[1] + ro[1],
+          x: plot.center[0] + (c - 1) * SX,
+          z: plot.center[1] + (r === 0 ? -SZ / 2 : SZ / 2) - 1.5,
           w: SW, d: SD, h: floors * FLOOR_H,
           density: 0.42 + r * 0.26
         });
@@ -1576,38 +1396,6 @@ DATA.devices = [];
 (function generateDevices() {
   const rnd = mulberry32(778899);
   const roads = DATA.roads;
-
-  /* v9 真实底图模式：不再沿示意路网生成设备，改为围绕真实落位的社区/村街出入口布设，
-     保证监控光点、探头立杆、卡口与摄像头档案都落在真实地图的居民点周边。 */
-  if (GEO.on) {
-    const roadNames = ['友谊路', '云鹏道', '华祥路', '四海路', '祥云道', '艺术大道', '和平路', '滨河路', '北凤道', '桐西路', '毕升路', '润泽道', '张衡道', '金源道'];
-    DATA.communities.forEach(function (c) {
-      const isVil = c.category === '村街';
-      const count = isVil ? 5 : 8;
-      for (let k = 0; k < count; k++) {
-        const a = (k / count) * PI2 + (rnd() - 0.5) * 0.55;
-        const rr = 0.82 + rnd() * 0.34;
-        const isGate = rnd() <= 0.34;
-        DATA.devices.push({
-          deviceCode: 'DEV' + String(DATA.devices.length + 1).padStart(4, '0'),
-          deviceType: isGate ? '卡口' : '监控',
-          roadName: roadNames[Math.floor(rnd() * roadNames.length)],
-          x: c.cx + Math.cos(a) * c.rx * 1.42 * rr,
-          z: c.cz + Math.sin(a) * c.rz * 1.76 * rr,
-          online: rnd() > 0.035,
-          density: 0.25 + rnd() * 0.75
-        });
-      }
-    });
-    /* 重点监控探头（立杆大图标）：从设备中挑选在线监控，均匀分布到各社区 */
-    const online = DATA.devices.filter(function (d) { return d.online && d.deviceType === '监控'; });
-    const want = Math.min(14, online.length);
-    for (let i = 0; i < want; i++) {
-      online[Math.floor((i + 0.5) * online.length / want)].mainCam = true;
-    }
-    return;
-  }
-
   for (let ri = 0; ri < roads.length; ri++) {
     const road = roads[ri];
     const pts = road.points;
@@ -1901,17 +1689,6 @@ const PRESETS = {
   2: { theta: -0.30, phi: 0.66, radius: 205, tx: 0, ty: 4, tz: 4 },
   3: { theta: -0.52, phi: 1.02, radius: 54, tx: 0, ty: 11, tz: 2 }
 };
-
-/* v9 真实底图：L1 总览对准真实片区几何中心，视距覆盖开发区全域 */
-if (GEO.on && GEO.bounds) {
-  const _b = GEO.bounds;
-  const _r1 = Math.max(_b.sz * 1.02, _b.sx * 0.86, 420);
-  PRESETS[1] = { theta: -0.42, phi: 0.92, radius: _r1, tx: _b.cx, ty: 4, tz: _b.cz };
-  const _p1 = PRESETS[1];
-  orbit.cur.theta = _p1.theta; orbit.cur.phi = _p1.phi; orbit.cur.radius = _p1.radius;
-  orbit.cur.tx = _p1.tx; orbit.cur.ty = _p1.ty; orbit.cur.tz = _p1.tz;
-  orbit.goal = { theta: _p1.theta, phi: _p1.phi, radius: _p1.radius, tx: _p1.tx, ty: _p1.ty, tz: _p1.tz };
-}
 
 function applyOrbitToCamera() {
   const c = orbit.cur;
@@ -2245,216 +2022,6 @@ grid.material.depthWrite = false;
 scene.add(grid);
 
 /* =====================================================================
-   9.5 真实二维底图（高德栅格瓦片 · 无需 Key · 暗色科技风 / 卫星影像）
-   - 瓦片按 GCJ-02 Web 墨卡托定位，经 GEO 配准后铺在场景地面 y=-1.24
-   - 底图组整体 rotation.y = GEO.phi，与 3D 示范区共用同一坐标框架
-   - 随相机视距自动切换 12~18 级瓦片，跨域 Canvas 读取已由高德返回
-     Access-Control-Allow-Origin:* 放行，可做暗色滤镜处理
-   ===================================================================== */
-var GeoBase = (function () {
-  const root = new THREE.Group();
-  root.name = 'GeoBase';
-  root.rotation.y = GEO.phi;
-  root.position.y = -1.24;
-  scene.add(root);
-
-  if (GEO.on) {
-    ground.visible = false;
-    glowPlane.visible = false;
-    grid.visible = false;
-  }
-
-  const tileGeo = new THREE.PlaneGeometry(1, 1);
-  const texCache = new Map();
-  const layer = new THREE.Group();
-  root.add(layer);
-  let style = 'vec';
-  let curKey = '';
-  let lastCheck = 0;
-  let elAttr = null;
-
-  const STYLE = {
-    vec: {
-      name: '高德矢量底图 · 暗色',
-      url: function (z, x, y) { return 'https://webrd0' + ((x + y) % 4 + 1) + '.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=' + x + '&y=' + y + '&z=' + z; },
-      filter: 'invert(1) hue-rotate(186deg) brightness(0.62) contrast(1.12) saturate(0.78)',
-      tint: 0xcfe4ff
-    },
-    sat: {
-      name: '高德卫星影像',
-      url: function (z, x, y) { return 'https://webst0' + ((x + y) % 4 + 1) + '.is.autonavi.com/appmaptile?style=6&x=' + x + '&y=' + y + '&z=' + z; },
-      filter: 'brightness(0.56) contrast(1.08) saturate(0.82)',
-      tint: 0xd8e8ff
-    }
-  };
-
-  function tileLng(z, x) { return x / Math.pow(2, z) * 360 - 180; }
-  function tileLat(z, y) {
-    const n = Math.PI - 2 * Math.PI * y / Math.pow(2, z);
-    return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-  }
-  function latToTileY(lat, z) {
-    const r = lat * Math.PI / 180;
-    return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, z);
-  }
-  function tileCenter(z, x, y) {
-    return { lng: tileLng(z, x + 0.5), lat: tileLat(z, y + 0.5) };
-  }
-
-  function makeTex(z, x, y) {
-    const key = style + '|' + z + '/' + x + '/' + y;
-    if (texCache.has(key)) return texCache.get(key);
-    const st = STYLE[style];
-    const rec = { tex: null, img: new Image(), subs: [] };
-    rec.img.crossOrigin = 'anonymous';
-    rec.img.onload = function () {
-      try {
-        const cv = document.createElement('canvas');
-        cv.width = 256; cv.height = 256;
-        const g = cv.getContext('2d');
-        g.filter = st.filter;
-        g.drawImage(rec.img, 0, 0, 256, 256);
-        const t = new THREE.CanvasTexture(cv);
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.minFilter = THREE.LinearFilter;
-        t.magFilter = THREE.LinearFilter;
-        t.generateMipmaps = false;
-        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        rec.tex = t;
-        rec.subs.forEach(function (fn) { fn(t); });
-      } catch (e) {
-        /* 极端情况（画布受污染）：退化为高德原始瓦片贴图 */
-        const t = new THREE.Texture(rec.img);
-        t.needsUpdate = true;
-        t.colorSpace = THREE.SRGBColorSpace;
-        rec.tex = t;
-        rec.subs.forEach(function (fn) { fn(t); });
-      }
-    };
-    rec.img.onerror = function () { rec.failed = true; };
-    rec.img.src = st.url(z, x, y);
-    if (texCache.size > 2200) texCache.clear();
-    texCache.set(key, rec);
-    return rec;
-  }
-
-  function buildTile(z, x, y) {
-    const st = STYLE[style];
-    const mat = new THREE.MeshBasicMaterial({ color: 0x1a2e44, fog: false });
-    const mesh = new THREE.Mesh(tileGeo, mat);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.renderOrder = -20;
-    const units = GEO.tileUnits(z);
-    const c = tileCenter(z, x, y);
-    const f = GEO.toFlat(c.lat, c.lng);
-    mesh.position.set(f[0], 0, f[1]);
-    mesh.scale.set(units * 1.004, units * 1.004, 1);
-    const rec = makeTex(z, x, y);
-    const apply = function (t) {
-      mat.map = t;
-      mat.color.setHex(st.tint);
-      mat.needsUpdate = true;
-    };
-    if (rec.tex) apply(rec.tex);
-    else rec.subs.push(apply);
-    mesh.userData.tileKey = style + '|' + z + '/' + x + '/' + y;
-    layer.add(mesh);
-    return mesh;
-  }
-
-  function pickZoom(radius) {
-    const visH = 2 * radius * Math.tan(camera.fov * Math.PI / 360);
-    const ideal = Math.max(0.8, visH / 4.2);
-    let bestZ = 14, bestD = 1e9;
-    for (let z = 12; z <= 18; z++) {
-      const d = Math.abs(Math.log(GEO.tileUnits(z) / ideal));
-      if (d < bestD) { bestD = d; bestZ = z; }
-    }
-    return bestZ;
-  }
-
-  function update(force) {
-    if (!GEO.on) return;
-    const now = performance.now();
-    if (!force && now - lastCheck < 80) return;
-    lastCheck = now;
-
-    const fx = orbit.cur.tx, fz = orbit.cur.tz;
-    const radius = orbit.cur.radius;
-    const g = GEO.toGeo(fx, fz);
-    const z0 = pickZoom(radius);
-    const visH = 2 * radius * Math.tan(camera.fov * Math.PI / 360);
-    const visW = visH * camera.aspect;
-    let halfW = visW * 0.60 + GEO.tileUnits(z0) * 1.2;
-    let halfH = visH * 0.86 + GEO.tileUnits(z0) * 1.2;
-    const n = Math.pow(2, z0);
-    const dLng = (halfW * GEO.mpu) / GEO.mLng;
-    const dLat = (halfH * GEO.mpu) / GEO.mLat;
-    let x0 = Math.floor((g.lng - dLng + 180) / 360 * n);
-    let x1 = Math.floor((g.lng + dLng + 180) / 360 * n);
-    let y0 = Math.floor(latToTileY(g.lat + dLat, z0));
-    let y1 = Math.floor(latToTileY(g.lat - dLat, z0));
-    /* 倾角俯视时看向北侧更远，向北多补一行 */
-    y0 -= 1;
-
-    /* 瓦片数超限时降一级，避免一次加载上百张 */
-    let z = z0, guard = 0;
-    while ((x1 - x0 + 1) * (y1 - y0 + 1) > 72 && z > 12 && guard++ < 8) {
-      z--;
-      const nn = Math.pow(2, z);
-      x0 = Math.floor((g.lng - dLng + 180) / 360 * nn);
-      x1 = Math.floor((g.lng + dLng + 180) / 360 * nn);
-      y0 = Math.floor(latToTileY(g.lat + dLat, z)) - 1;
-      y1 = Math.floor(latToTileY(g.lat - dLat, z));
-    }
-    const key = style + '|' + z + '|' + x0 + ',' + x1 + '|' + y0 + ',' + y1;
-    if (key === curKey && !force) return;
-    curKey = key;
-
-    /* 清掉旧瓦片（材质释放，纹理缓存复用） */
-    for (let i = layer.children.length - 1; i >= 0; i--) {
-      const m = layer.children[i];
-      layer.remove(m);
-      m.material.dispose();
-    }
-    const nn = Math.pow(2, z);
-    for (let ty = Math.max(0, y0); ty <= Math.min(nn - 1, y1); ty++) {
-      for (let tx = Math.max(0, x0); tx <= Math.min(nn - 1, x1); tx++) {
-        buildTile(z, tx, ty);
-      }
-    }
-    updateAttrib();
-  }
-
-  function updateAttrib() {
-    if (!elAttr) elAttr = document.getElementById('geoAttrib');
-    if (elAttr) elAttr.textContent = '底图 · ' + STYLE[style].name + ' · GCJ-02 · © 高德地图';
-  }
-
-  function setStyle(s) {
-    if (!STYLE[s] || s === style) { update(true); return; }
-    style = s;
-    curKey = '';
-    update(true);
-  }
-
-  function setVisible(v) {
-    root.visible = !!v;
-    const cb = document.querySelector('input[data-geobase="' + style + '"]');
-    updateAttrib();
-  }
-
-  return {
-    root: root,
-    update: update,
-    setStyle: setStyle,
-    setVisible: setVisible,
-    get style() { return style; },
-    name: function () { return STYLE[style].name; }
-  };
-})();
-
-/* =====================================================================
    10. L1 构建
    ===================================================================== */
 const L1 = {};
@@ -2587,13 +2154,6 @@ function buildCommunities() {
 /* 10.3 路网（逐条成 mesh，支持逐条 hover） */
 function buildRoads() {
   const g = new THREE.Group();
-  if (GEO.on) {
-    /* v9 真实底图：路网由高德二维底图直接提供，不再叠加示意发光路带与路名牌 */
-    L1.roadPickables = [];
-    rootL1.add(g);
-    L1.roads = regLayer('L1_ROAD', g);
-    return g;
-  }
 
   const matMain = new THREE.MeshBasicMaterial({
     color: 0x2f9fe0, transparent: true, opacity: 0.95,
@@ -2696,41 +2256,10 @@ function buildRoads() {
 
 /* 10.4 派出所立牌 */
 /* 10.5 五大派出所辖区（半透明辖区面 + 名称牌，可点击交互） */
-/* v9 真实底图：按五个派出所的真实落位生成 Voronoi 辖区（半平面裁剪），替代原示意多边形 */
-function buildGeoZones() {
-  const b = GEO.bounds;
-  const pad = 26;
-  let poly = [[b.x0 - pad, b.z0 - pad], [b.x1 + pad, b.z0 - pad], [b.x1 + pad, b.z1 + pad], [b.x0 - pad, b.z1 + pad]];
-  const out = [];
-  DATA.policeStations.forEach(function (st) {
-    let cell = poly.slice();
-    DATA.policeStations.forEach(function (o) {
-      if (o === st) return;
-      /* 保留离 st 更近的一侧： (p - mid)·(o - st) <= 0 */
-      const ax = o.cx - st.cx, az = o.cz - st.cz;
-      const mx = (o.cx + st.cx) / 2, mz = (o.cz + st.cz) / 2;
-      const next = [];
-      for (let i = 0; i < cell.length; i++) {
-        const p = cell[i], q = cell[(i + 1) % cell.length];
-        const fp = (p[0] - mx) * ax + (p[1] - mz) * az;
-        const fq = (q[0] - mx) * ax + (q[1] - mz) * az;
-        if (fp <= 0) next.push(p);
-        if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) {
-          const t = fp / (fp - fq);
-          next.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
-        }
-      }
-      cell = next;
-    });
-    if (cell.length >= 3) out.push({ station: st.stationCode, poly: cell });
-  });
-  return out;
-}
-
 function buildPoliceZones() {
   const g = new THREE.Group();
   const zonePickables = [];
-  const zones = GEO.on ? buildGeoZones() : [
+  const zones = [
     { station: 'PCS001', poly: [[-88, -70], [-14, -70], [-6, -50], [-26, -36], [-66, -40], [-92, -54]] },
     { station: 'PCS002', poly: [[16, -70], [74, -70], [90, -44], [58, -22], [20, -30], [8, -48]] },
     { station: 'PCS003', poly: [[-96, -46], [-66, -38], [-34, -34], [-40, -14], [-76, -10], [-96, -22]] },
@@ -3046,7 +2575,7 @@ function buildHeat() {
 /* 10.11 数据流粒子 + 指挥中心 */
 function buildDataFlow() {
   const g = new THREE.Group();
-  const hubPos = GEO.on ? new THREE.Vector3(GEO.anchors.hub[0], 24, GEO.anchors.hub[1]) : new THREE.Vector3(0, 24, -6);
+  const hubPos = new THREE.Vector3(0, 24, -6);
 
   const hub = new THREE.Mesh(
     new THREE.OctahedronGeometry(3.6, 0),
@@ -3127,7 +2656,7 @@ function buildPoliceMarkers() {
   const g = new THREE.Group();
   const officerMat = new THREE.MeshBasicMaterial({ color: 0x7fe6ff });
 
-  const paths = GEO.on ? GEO.anchors.patrolPaths : [
+  const paths = [
     DATA.roads[0].points, DATA.roads[2].points,
     DATA.roads[3].points, DATA.roads[1].points
   ];
@@ -3472,8 +3001,7 @@ function makeEmergencyLabelSprite() {
 
 function buildEmergencyMarker() {
   const g = new THREE.Group();
-  const _em = (GEO.on && GEO.anchors.emergency) ? GEO.anchors.emergency : [-38, -34];
-  const pos = new THREE.Vector3(_em[0], 0, _em[1]);
+  const pos = new THREE.Vector3(-38, 0, -34);
   L1.emergencyPickables = [];
 
   /* 地面定位光圈 */
@@ -4342,7 +3870,7 @@ function buildL1Buildings() {
   const guards = [];
   DATA.policeStations.forEach(function (st) { guards.push([st.cx, st.cz, 12.5]); });
   DATA.poi.forEach(function (p) { guards.push([p.cx, p.cz, 9.5]); });
-  guards.push((GEO.on && GEO.anchors.emergency) ? [GEO.anchors.emergency[0], GEO.anchors.emergency[1], 8] : [-38, -34, 8]);
+  guards.push([-38, -34, 8]);
   function inGuard(x, z) {
     for (let i = 0; i < guards.length; i++) {
       const dx = x - guards[i][0], dz = z - guards[i][1], r = guards[i][2];
@@ -4396,43 +3924,17 @@ function buildL1Buildings() {
   const annex = [];
 
   const STEP = 4.6;
+  for (let gz = -76; gz <= 62; gz += STEP) {
+    for (let gx = -110; gx <= 110; gx += STEP) {
+      const px = gx + (rnd() - 0.5) * STEP * 0.24;
+      const pz = gz + (rnd() - 0.5) * STEP * 0.24;
+      if (nearRoad(px, pz) || inGuard(px, pz)) continue;
 
-  /* v9 真实底图：按真实落位后的社区/村街范围逐个采样（不再铺满整个示意矩形）；各界常模式下沿用原采样 */
-  const _cands = [];
-  if (GEO.on) {
-    DATA.communities.forEach(function (c) {
-      const k = c.category === '村街' ? 1.76 : 1.42;
-      const rx = c.rx * k, rz = c.rz * k;
-      for (let dz = -rz; dz <= rz; dz += STEP) {
-        for (let dx = -rx; dx <= rx; dx += STEP) {
-          const px = c.cx + dx + (rnd() - 0.5) * STEP * 0.24;
-          const pz = c.cz + dz + (rnd() - 0.5) * STEP * 0.24;
-          const n = Math.hypot((px - c.cx) / rx, (pz - c.cz) / rz);
-          if (n > 1) continue;
-          _cands.push([px, pz, c, 1 - clamp((n - 0.68) / 0.32, 0, 1)]);
-        }
-      }
-    });
-  } else {
-    for (let gz = -76; gz <= 62; gz += STEP) {
-      for (let gx = -110; gx <= 110; gx += STEP) {
-        _cands.push([gx + (rnd() - 0.5) * STEP * 0.24, gz + (rnd() - 0.5) * STEP * 0.24, null, -1]);
-      }
-    }
-  }
-
-  for (let gi = 0; gi < _cands.length; gi++) {
-    {
-      const px = _cands[gi][0], pz = _cands[gi][1];
-      if ((!GEO.on && nearRoad(px, pz)) || inGuard(px, pz)) continue;
-
-      const zone = _cands[gi][2] || zoneAt(px, pz);
+      const zone = zoneAt(px, pz);
       const isVil = !!(zone && zone.category === '村街');
 
       /* 边缘自然稀疏：越靠地图外缘落位概率越低，不留一刀切的矩形硬边 */
-      let ef = _cands[gi][3];
-      if (ef < 0) ef = 1 - clamp((Math.hypot(px / 112, pz / 82) - 0.74) / 0.28, 0, 1);
-      if (GEO.on && rnd() > (0.42 + ef * 0.58)) continue;
+      const ef = 1 - clamp((Math.hypot(px / 112, pz / 82) - 0.74) / 0.28, 0, 1);
 
       if (!zone) {
         /* 城区背景：按块状噪声铺，留出成片空地，不像棋盘 */
@@ -4635,7 +4137,6 @@ buildEmergencyMarker();
 
 buildL2();
 buildL3();
-if (GEO.on) GeoBase.update(true);
 
 /* 注册可拾取列表 */
 const pickables = [];
@@ -6035,24 +5536,9 @@ function renderLayerPanel() {
     });
     html += '</div>';
   });
-  /* v9 真实底图：高德矢量（暗色）/ 卫星影像 二选一 */
-  if (GEO.on) {
-    html += '<div class="lp-group">真实底图 · 高德地图（无需 Key）</div>';
-    html += '<div class="lp-grid">';
-    ['vec', 'sat'].forEach(function (s) {
-      const nm = s === 'vec' ? '高德矢量路网底图 · 暗色' : '高德卫星影像底图';
-      html += '<div class="lp-row">' +
-        '<input type="checkbox" data-geobase="' + s + '">' +
-        '<span class="nm">' + nm + '</span>' +
-        '<span class="sc">高德</span>' +
-        '<span class="fr">实时</span>' +
-      '</div>';
-    });
-    html += '</div>';
-  }
   html += '<div class="lp-note">' +
           '数据来源为 GIS 一张图服务图层，按业务字段结构组织；<br>' +
-          '更新频率为对应图层的汇出周期。底图瓦片来自高德地图（GCJ-02）。' +
+          '更新频率为对应图层的汇出周期。' +
           '</div>';
   body.innerHTML = html;
 
@@ -6062,20 +5548,6 @@ function renderLayerPanel() {
       const arr = layerGroups[code];
       if (!arr) return;
       arr.forEach(function (o) { o.visible = cb.checked; });
-    });
-  });
-
-  $$('input[data-geobase]', body).forEach(function (cb) {
-    const s = cb.getAttribute('data-geobase');
-    cb.checked = (s === GeoBase.style && GeoBase.root.visible);
-    cb.addEventListener('change', function () {
-      if (cb.checked) {
-        GeoBase.setVisible(true);
-        GeoBase.setStyle(s);
-        $$('input[data-geobase]', body).forEach(function (o) { if (o !== cb) o.checked = false; });
-      } else {
-        GeoBase.setVisible(false);
-      }
     });
   });
 }
@@ -7154,8 +6626,6 @@ let debugTimer = 0;
 const clock = new THREE.Clock();
 let tNow = 0;
 let frameId = 0;
-let scaleBadgeAt = 0;   // v9 动态比例尺刷新节流
-let scaleBadgeVal = 0;  // v9 当前显示的分母
 
 function animate() {
   frameId = requestAnimationFrame(animate);
@@ -7172,24 +6642,6 @@ function animate() {
   orbit.cur.ty += (orbit.goal.ty - orbit.cur.ty) * k;
   orbit.cur.tz += (orbit.goal.tz - orbit.cur.tz) * k;
   applyOrbitToCamera();
-
-  /* --- 真实底图瓦片：按视距/取景中心动态换级 --- */
-  if (GEO.on) GeoBase.update(false);
-
-  /* --- v9 动态比例尺：相机视距 × 透视张角 → 地面米/像素 → 1:N（按 96dpi 约 0.2646mm/px 折算） --- */
-  if (GEO.on && now - scaleBadgeAt > 280) {
-    scaleBadgeAt = now;
-    const hpx = (renderer.domElement && renderer.domElement.height) || 1080;
-    const mPerPx = (2 * orbit.cur.radius * Math.tan(camera.fov * Math.PI / 360) / hpx) * GEO.mpu;
-    const raw = Math.max(200, mPerPx / 0.00026458);
-    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    const nice = Math.max(200, Math.round(raw / (mag / 2)) * (mag / 2));
-    if (nice !== scaleBadgeVal) {
-      scaleBadgeVal = nice;
-      const sb = document.getElementById('scalebadge');
-      if (sb) sb.innerHTML = '比例尺 <b>1:' + String(nice).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '</b>';
-    }
-  }
 
   /* --- 补间动画（小区主建筑切换等） --- */
   tickTweens(now);
@@ -7443,8 +6895,8 @@ function v3Log(d,text){d.logs.push({time:new Date().toLocaleString('zh-CN',{hour
 function v3Persist(){try{localStorage.setItem('policeDispatchV4',JSON.stringify({version:3,active:v3.active,records:v3.records,serial:v3.serial}));}catch(e){}}
 function v3ClearMap(){while(v3Map.children.length){const o=v3Map.children[0];v3Map.remove(o);o.geometry?.dispose();o.material?.dispose();}}
 function v3DrawRadius(){v3ClearMap();const r=v3.radius/100;const material=(opacity)=>new THREE.MeshBasicMaterial({color:0xff365b,transparent:true,opacity,side:THREE.DoubleSide,depthTest:false,depthWrite:false});
- [[0,r,.11],[r-.36,r+.36,.96],[r+.4,r+1.05,.19]].forEach(([inner,outer,opacity])=>{const m=new THREE.Mesh(new THREE.RingGeometry(inner,outer,128),material(opacity));m.rotation.x=-Math.PI/2;m.position.set((window.__geoEmergency||[-38,-34])[0],1.1,(window.__geoEmergency||[-38,-34])[1]);m.renderOrder=1001;v3Map.add(m);});
- const line=new THREE.Mesh(new THREE.RingGeometry(.5,1,48),material(1));line.rotation.x=-Math.PI/2;line.position.set((window.__geoEmergency||[-38,-34])[0],1.3,(window.__geoEmergency||[-38,-34])[1]);line.renderOrder=1002;v3Map.add(line);
+ [[0,r,.11],[r-.36,r+.36,.96],[r+.4,r+1.05,.19]].forEach(([inner,outer,opacity])=>{const m=new THREE.Mesh(new THREE.RingGeometry(inner,outer,128),material(opacity));m.rotation.x=-Math.PI/2;m.position.set(-38,1.1,-34);m.renderOrder=1001;v3Map.add(m);});
+ const line=new THREE.Mesh(new THREE.RingGeometry(.5,1,48),material(1));line.rotation.x=-Math.PI/2;line.position.set(-38,1.3,-34);line.renderOrder=1002;v3Map.add(line);
  Object.assign(orbit.goal,{tx:-24,tz:-34,ty:1,radius:Math.max(110,r*3.7),phi:.72});
 }
 function v3SaveMap(){if(v3.saved)return;const visible=[];scene.traverse(o=>visible.push([o,o.visible]));v3.saved={state:{...state,tour:false},cur:{...orbit.cur},goal:{...orbit.goal},visible};stopTour();cancelTweens('camPlot');}
@@ -7568,7 +7020,7 @@ const evCatalog=[
  {id:'EV-03',name:'公共服务区域',purpose:'补充公共服务信息',online:false,kind:'服务区域画面',question:'可通过社区或物业反馈补充公共服务情况。',reviewed:false,note:''}
 ];
 let evContext=null;
-function evDevice(item){const d={deviceCode:'EVENT-'+item.id,deviceType:'摄像头',roadName:'云景公共区域',x:(window.__geoEmergency||[-38,-34])[0],z:(window.__geoEmergency||[-38,-34])[1],online:item.online};const p=getCamProfile(d);Object.assign(p,{name:item.name,camCode:item.id,address:'云景公共服务片区',station:'云景派出所',community:'第二责任区',kind:item.kind,ptz:false,status:item.online?'ok':'bad'});return d;}
+function evDevice(item){const d={deviceCode:'EVENT-'+item.id,deviceType:'摄像头',roadName:'云景公共区域',x:-38,z:-34,online:item.online};const p=getCamProfile(d);Object.assign(p,{name:item.name,camCode:item.id,address:'云景公共服务片区',station:'云景派出所',community:'第二责任区',kind:item.kind,ptz:false,status:item.online?'ok':'bad'});return d;}
 const evStyle=document.createElement('style');evStyle.textContent=`
 #camModal.ev-mode .cam-card{border-color:#39739a;box-shadow:0 24px 80px #000a,0 0 60px #287db01a}
 #camModal.ev-mode .cam-tag{background:linear-gradient(120deg,#1689df,#26bad0)}#camModal.ev-mode .cam-title{font-size:24px}
@@ -7617,6 +7069,49 @@ renderEmergencyModal=function(){incidentBaseRender();const progress=incidentProg
 window.__incidentFlowV6={stages:incidentFlow,progress:incidentProgress};
 
 const popupTypeV7=document.createElement("style");popupTypeV7.id="popup-type-v7";popupTypeV7.textContent="/* Readability adjustment scoped to incident and video popups. Stage and map stay unchanged. */\n#emergencyModal .em-meta{font-size:15px;gap:14px 22px;line-height:1.6}\n#emergencyModal .em-stat .lab{font-size:14px}\n#emergencyModal .em-stat .val.cn{font-size:15px;line-height:1.55;letter-spacing:0}\n#emergencyModal .em-panel-hd{font-size:18px;letter-spacing:1px;flex-wrap:wrap}\n#emergencyModal .em-panel-hd .cur{font-size:14px;letter-spacing:0}\n#emergencyModal .em-member .nm{font-size:17px}\n#emergencyModal .em-member .st{font-size:14px}\n#emergencyModal .em-member .top{flex-wrap:wrap;gap:7px 10px}\n#emergencyModal .em-member .desc{font-size:14px;line-height:1.8}\n#emergencyModal .chip{font-size:13px;line-height:1.6}\n#emergencyModal #emFlow .incident-brief{font-size:14px;line-height:1.8}\n#emergencyModal #emFlow .st-title{font-size:17px;line-height:1.5;flex-wrap:wrap;gap:7px}\n#emergencyModal #emFlow .st-desc,#emergencyModal #emFlow .incident-detail{font-size:14px;line-height:1.8}\n#emergencyModal #emFlow .st-post,#emergencyModal #emFlow .incident-link{font-size:13px;line-height:1.75}\n#emergencyModal #emFlow .st-post{color:#83a7c5}\n#emergencyModal #emFlow .em-step{padding-bottom:20px}\n#emergencyModal .em-ft .btn{font-size:15px;padding:10px 18px}\n\n#camModal .cam-meta{font-size:14px;line-height:1.7;row-gap:8px}\n#camModal .cam-chip,#camModal .cam-sub{font-size:13px;line-height:1.6}\n#camModal .cam-panel-hd{font-size:17px;line-height:1.6;flex-wrap:wrap}\n#camModal .cam-note,#camModal .cam-row,#camModal .cam-kpi .lab{font-size:14px;line-height:1.75}\n#camModal .ev-summary small,#camModal .ev-card small,#camModal .ev-label,#camModal .ev-footnote,#camModal .ev-error{font-size:14px;line-height:1.6}\n#camModal .ev-card strong{font-size:17px}\n#camModal .ev-card p,#camModal .ev-advice p,#camModal .ev-note{font-size:15px;line-height:1.8}\n#camModal .ev-advice b{font-size:16px}\n#camModal .ev-pill,#camModal .ev-steps{font-size:13px;line-height:1.6}\n#camModal .ev-steps{flex-wrap:wrap;gap:8px}\n#camModal .ev-actions button,#camModal .ev-back,#camModal .cam-ft .btn{font-size:15px}\n#camModal .ev-textarea{font-size:15px;line-height:1.8}\n#camModal .ev-card .line{flex-wrap:wrap;row-gap:7px}\n#camModal.ev-mode .cam-ft .acts{flex-wrap:wrap;row-gap:10px}\n#camModal .ev-footnote{flex:1 1 220px}\n\n#dispatchWorkbench .muted,#dispatchWorkbench .person-info small,#dispatchWorkbench .person-side small,#dispatchWorkbench .v3-head small{font-size:14px;line-height:1.7}\n#dispatchWorkbench .tag,#dispatchWorkbench table .tag{font-size:13px}\n#dispatchWorkbench .v3-nav button,#dispatchWorkbench .cats button{font-size:14px}\n#dispatchWorkbench table{font-size:14px}\n#dispatchWorkbench td small,#dispatchWorkbench .metrics span,#dispatchWorkbench .log time{font-size:13px;line-height:1.65}\n#dispatchWorkbench .incident-stage-copy,#dispatchWorkbench .incident-stage-copy .muted{font-size:15px;line-height:1.85}\n#dispatchWorkbench .hint,#dispatchWorkbench .insight p,#dispatchWorkbench .log{font-size:15px;line-height:1.8}\n#dispatchWorkbench .v4-legend{font-size:13px;gap:12px}\n#dispatchWorkbench .summary-line{gap:12px;line-height:1.75}\n#dispatchWorkbench .v3-foot{flex-wrap:wrap;row-gap:8px}\n#dispatchWorkbench .person{gap:10px}\n";document.head.appendChild(popupTypeV7);
+/* A local, explicitly confirmed, single-scenario assistant. No external messaging or model requests. */
+const ai8={messages:[{role:'ai',text:'我可以协助梳理当前事件、推荐协作资源，并持续汇总处置进展。你想先了解哪一项？'}],phase:'idle',selected:new Set(V3_PEOPLE.slice(0,6).map(p=>p.id)),dispatchId:null,timer:null,step:0,paused:false,open:false,follow:true,ending:false};
+const ai8Entry=document.createElement('button');ai8Entry.id='aiAssistEntry';ai8Entry.textContent='✦ AI辅助调度';ai8Entry.title='事件研判 · 协作建议 · 进展跟踪';document.getElementById('stage').appendChild(ai8Entry);
+const ai8Panel=document.createElement('section');ai8Panel.id='aiAssistPanel';ai8Panel.hidden=true;ai8Panel.setAttribute('aria-label','AI辅助调度');document.getElementById('stage').appendChild(ai8Panel);
+const ai8Style=document.createElement('style');ai8Style.textContent=`
+#aiAssistEntry{position:absolute;left:310px;top:150px;z-index:81;border:1px solid #4f9ed2;border-radius:9px;padding:12px 18px;background:linear-gradient(120deg,#144b7b,#244a75);color:#b8eeff;font:16px var(--font-cn);font-weight:700;cursor:pointer;box-shadow:0 5px 24px #030b1aaa}
+#aiAssistPanel{position:absolute;right:20px;top:86px;width:620px;height:898px;z-index:160;display:flex;flex-direction:column;background:#091b30;border:1px solid #416f96;border-radius:15px;box-shadow:-20px 10px 70px #020713bb;font:16px var(--font-cn);color:#d8eaf9;overflow:hidden}#aiAssistPanel[hidden]{display:none}#aiAssistPanel *{box-sizing:border-box}#aiAssistPanel button,#aiAssistPanel input,#aiAssistPanel textarea{font:inherit}#aiAssistPanel button{border:1px solid #365d7a;border-radius:7px;padding:9px 12px;background:#17334d;color:#b8dbee;cursor:pointer;transition:background .15s}#aiAssistPanel button:hover{background:#234c6b}#aiAssistPanel button:disabled{opacity:.42;cursor:not-allowed}#aiAssistPanel button.primary{background:linear-gradient(115deg,#267fe6,#14b4d0);color:#fff;border-color:#46c6ed;font-weight:700}#aiAssistPanel button:focus-visible,#aiAssistPanel textarea:focus-visible{outline:2px solid #71d9ff;outline-offset:2px}
+#aiAssistPanel .a-head{padding:19px 22px;background:linear-gradient(115deg,#173e65,#1a294a);border-bottom:1px solid #345579;display:flex;gap:12px;align-items:center;flex:none}#aiAssistPanel .a-mark{height:42px;width:42px;border:1px solid #6380bc;border-radius:11px;background:#354e7e;display:grid;place-items:center;color:#a5daff;font-size:24px}#aiAssistPanel .a-head b{display:block;font-size:22px;color:#e4f5ff}#aiAssistPanel .a-head small{display:block;font-size:13px;color:#91afcc;margin-top:5px}#aiAssistPanel .a-close{margin-left:auto;padding:2px 10px;font-size:25px;background:#213c58}#aiAssistPanel .a-context{padding:11px 22px;color:#8fb6d4;font-size:14px;background:#0e253e;border-bottom:1px solid #25445e;flex:none;display:flex;align-items:center;gap:9px}#aiAssistPanel .a-context i{height:6px;width:6px;background:#52d4be;border-radius:50%}#aiAssistPanel .a-chat{overflow:auto;flex:1;min-height:0;padding:22px;scrollbar-width:thin;scrollbar-color:#365a79 transparent;overscroll-behavior:contain}#aiAssistPanel .a-msg{margin-bottom:22px}#aiAssistPanel .a-author{color:#759abc;font-size:13px;margin:0 0 8px;display:flex;gap:8px;align-items:center}#aiAssistPanel .a-author i{font-style:normal;color:#92ceff}#aiAssistPanel .a-bubble{background:#102b44;border:1px solid #294e6c;border-radius:0 12px 12px;padding:14px 16px;line-height:1.9;font-size:16px;color:#c9e0f2;overflow-wrap:anywhere}#aiAssistPanel .a-msg.user{margin-left:68px}#aiAssistPanel .a-msg.user .a-author{justify-content:flex-end}#aiAssistPanel .a-msg.user .a-bubble{background:#194368;border-color:#356b94;border-radius:12px 0 12px 12px;color:#e2f2ff}
+#aiAssistPanel .a-card{margin-top:12px;border:1px solid #376084;border-radius:10px;background:#0c223a;overflow:hidden}#aiAssistPanel .a-card-head{padding:15px 17px;background:linear-gradient(110deg,#153956,#152b46);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#d1edff}#aiAssistPanel .a-card-body{padding:15px 17px}#aiAssistPanel .a-title{font-size:19px;font-weight:700;line-height:1.6;margin-bottom:10px}#aiAssistPanel .a-sub{font-size:14px;color:#88a9c4;line-height:1.8}#aiAssistPanel .a-row{display:flex;justify-content:space-between;gap:14px;font-size:15px;line-height:1.8;padding:9px 0;border-bottom:1px solid #223e58}#aiAssistPanel .a-row:last-child{border:0}#aiAssistPanel .a-row>span:first-child{color:#7ea4c2;flex:none}#aiAssistPanel .a-row>span:last-child{text-align:right}#aiAssistPanel .a-tag{font-size:13px;border:1px solid #41746e;color:#7bd4bc;padding:3px 8px;border-radius:20px;white-space:nowrap;font-weight:400}#aiAssistPanel .a-tag.warn{color:#e7c279;border-color:#746241}#aiAssistPanel .a-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}#aiAssistPanel .a-actions button{font-size:14px}#aiAssistPanel .a-hint{margin-top:13px;border-left:3px solid #b99458;padding:9px 12px;font-size:14px;color:#c9b182;line-height:1.8;background:#69502218}#aiAssistPanel .a-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#aiAssistPanel .a-metrics>div{padding:12px 6px;background:#102c44;border:1px solid #2a4d68;border-radius:7px;text-align:center}#aiAssistPanel .a-metrics b{font:25px var(--font-num);font-weight:700;color:#6ed4f6;display:block;margin-bottom:5px}#aiAssistPanel .a-metrics small{color:#88abc7;font-size:13px}#aiAssistPanel .a-progress{margin-top:14px;padding:12px;background:#153b4544;border:1px solid #32636c;border-radius:7px;color:#9bd3cc;line-height:1.8;font-size:14px}
+#aiAssistPanel .a-input{padding:15px 18px 17px;border-top:1px solid #31506d;background:#0e263f;flex:none}#aiAssistPanel .a-quick{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap}#aiAssistPanel .a-quick button{font-size:13px;padding:7px 9px;background:#102b43;color:#8fbedc}#aiAssistPanel .a-entry{display:flex;align-items:flex-end;gap:10px}#aiAssistPanel textarea{resize:none;flex:1;min-width:0;background:#091d32;color:#dfedf9;border:1px solid #3b6283;border-radius:8px;padding:11px 12px;line-height:1.7;height:76px}#aiAssistPanel .a-send{height:44px}#aiAssistPanel .a-toolbar{display:flex;gap:12px;margin-top:10px;color:#6e95b6;font-size:13px;align-items:center}#aiAssistPanel .a-toolbar button{padding:2px 0;background:transparent;border-color:transparent;color:#79b7da;font-size:13px}#aiAssistPanel .a-toolbar .a-reset{margin-left:auto}#aiAssistPanel .a-pick{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #27465f;font-size:15px}#aiAssistPanel .a-pick input{accent-color:#37cbe8;width:17px;height:17px}#aiAssistPanel .a-pick small{font-size:13px;color:#7f9fb9;display:block;margin-top:4px}#aiAssistPanel .a-pick>span{flex:1}#aiAssistPanel .a-form{width:100%;border:1px solid #376080;background:#0a2137;color:#daebf9;border-radius:7px;padding:10px;font:15px var(--font-cn);line-height:1.8;margin:9px 0;resize:vertical}#aiAssistPanel .a-error{color:#f3a1ad;font-size:14px}#aiAssistPanel .a-task-state{margin-left:auto;font-size:13px;color:#7cbbce}
+`;document.head.appendChild(ai8Style);
+function ai8Button(text,action,disabled=false){return '<button type="button" data-ai8="'+action+'" '+(disabled?'disabled':'')+'>'+text+'</button>';}
+function ai8Message(text,card){ai8.messages.push({role:'ai',text,card});ai8Render();}
+function ai8Task(){return ai8.dispatchId?v3Find(ai8.dispatchId):null;}
+function ai8Card(kind){const d=ai8Task();if(kind==='event')return '<div class="a-card"><div class="a-card-head">事件摘要<span class="a-tag warn">需协调处理</span></div><div class="a-card-body"><div class="a-title">'+v3Esc(v3.title)+'</div><div class="a-row"><span>属地</span><span>云景派出所 · 第二责任区</span></div><div class="a-row"><span>已知情况</span><span>消费争执，引发围观</span></div><div class="a-row"><span>待核实</span><span>伤情、公共通道及现场秩序</span></div><div class="a-sub">公安核实处置，物业引导，社区联络。</div><div class="a-actions">'+ai8Button('查看事件','detail')+ai8Button('定位地图','locate')+ai8Button('生成协作建议 →','suggest',!['idle','event','deferred'].includes(ai8.phase))+'</div></div></div>';
+ if(kind==='suggestion'){const ps=V3_PEOPLE.filter(p=>ai8.selected.has(p.id));const editable=ai8.phase==='confirm';return '<div class="a-card"><div class="a-card-head">协作建议<span class="a-tag">属地匹配 · 职责分工</span></div><div class="a-card-body"><div class="a-sub">依据属地组织关系与单位服务关联位置匹配，不表示个人实时位置。</div>'+['云景派出所','云景物业','云景社区','和悦物业'].map(unit=>{const people=ps.filter(p=>p.unit===unit);return people.length?'<div class="a-row"><span>'+unit+'</span><span>'+people.map(p=>p.name).join('、')+'<br><small class="a-sub">'+(unit.includes('派出所')?'核实现场、依法处置':unit.includes('物业')?'秩序引导、公共通道维护':'沟通联络、后续衔接')+'</small></span></div>':'';}).join('')+'<div class="a-hint">'+(ps.some(p=>p.unconfirmed||p.offDuty)?ps.filter(p=>p.unconfirmed||p.offDuty).map(p=>p.name+'（'+(p.offDuty?'今日不在岗':'上岗待确认')+'）').join('、')+'，请核对参与情况。':'实际参与以本人确认为准。')+' 社会协作人员不替代公安执法。</div><div class="a-actions"><button type="button" class="primary" data-ai8="confirm" '+(!editable||!ps.length?'disabled':'')+'>'+(editable?'确认并下发 · '+ps.length+' 人':'方案已确认或暂缓')+'</button>'+ai8Button('调整接收人','adjust',!editable)+ai8Button('暂不下发','defer',!editable)+'</div></div></div>';}
+ if(kind==='pick')return '<div class="a-card"><div class="a-card-head">调整接收范围<span class="a-tag">需重新确认</span></div><div class="a-card-body">'+V3_PEOPLE.map(p=>'<label class="a-pick"><input type="checkbox" data-ai8-person="'+p.id+'" '+(ai8.selected.has(p.id)?'checked':'')+' '+(ai8.phase!=='adjust'?'disabled':'')+'><span>'+p.name+'<small>'+p.unit+' · '+p.role+'</small></span>'+((p.unconfirmed||p.offDuty)?'<small class="a-tag warn">'+(p.offDuty?'今日不在岗':'待确认')+'</small>':'')+'</label>').join('')+'<div class="a-actions">'+ai8Button('保存并重新核对','savePick',ai8.phase!=='adjust')+'</div></div></div>';
+ if(kind==='execution')return '<div class="a-card"><div class="a-card-head">调度执行<span class="a-tag">'+v3Esc(d?.status||'记录已保留')+'</span></div><div class="a-card-body"><div class="a-title">'+v3Esc(d?.title||v3.title)+'</div><div class="a-row"><span>调度编号</span><span>'+v3Esc(ai8.dispatchId)+'</span></div><div class="a-row"><span>接收范围</span><span>'+(d?.recipients.length||0)+' 名 / '+new Set(d?.recipients.map(p=>p.unit)||[]).size+' 家单位</span></div><div class="a-sub">协助公共秩序引导、通道维护和沟通联络。</div><div class="a-actions">'+ai8Button('打开调度工作台','workbench')+ai8Button('查看接收人','workbench')+'</div></div></div>';
+ if(kind==='progress'){if(!d)return '';const ps=d.recipients;return '<div class="a-card"><div class="a-card-head">协作进展总览<span class="a-tag '+(ai8.paused?'warn':'')+'">'+(d.status!=='处置中'?d.status:ai8.paused?'播报已暂停':ai8.phase==='running'?'进展跟踪中':'进展已汇总')+'</span></div><div class="a-card-body"><div class="a-metrics">'+[['下发人数',ps.length],['已查看',ps.filter(p=>p.read).length],['已接收',ps.filter(p=>p.accept==='accepted').length],['无法参与',ps.filter(p=>p.accept==='unable').length],['已到场',ps.filter(p=>p.arrived).length],['已反馈',ps.filter(p=>p.feedback).length]].map(([k,n])=>'<div><b>'+n+'</b><small>'+k+'</small></div>').join('')+'</div><div class="a-progress">'+v3Esc(d.logs.at(-1)?.text||'等待响应')+'</div><div class="a-actions">'+ai8Button('查看处置记录','workbench')+ai8Button('补充协作人员','supplement',ai8.phase==='running'||d.status!=='处置中')+ai8Button('核对结束事项','endReview',ai8.phase==='running'||d.status!=='处置中')+'</div></div></div>';}
+ if(kind==='end')return '<div class="a-card"><div class="a-card-head">结束事项核对<span class="a-tag warn">负责人确认</span></div><div class="a-card-body"><div class="a-hint">协作调度结束不等于纠纷彻底解决。请确认现场协助事项已完成，并明确后续跟进安排。</div><label class="a-sub">结束说明 *<textarea id="ai8EndReason" class="a-form" rows="3" maxlength="500" placeholder="记录协助事项完成情况"></textarea></label><label class="a-sub">后续跟进单位及事项 *<textarea id="ai8Followup" class="a-form" rows="2" maxlength="500" placeholder="如：由属地社区跟进双方沟通情况"></textarea></label><div class="a-error" id="ai8Error"></div><div class="a-actions"><button class="primary" data-ai8="finish" '+(ai8.phase!=='endConfirm'?'disabled':'')+'>确认结束协作</button>'+ai8Button('继续处置','continue',ai8.phase!=='endConfirm')+'</div></div></div>';
+ if(kind==='reset')return '<div class="a-card"><div class="a-card-head">重新开始场景</div><div class="a-card-body"><div class="a-sub">只重置AI对话与播报，不删除已产生的调度和处置记录。</div><div class="a-actions">'+ai8Button('确认重新开始','doReset')+ai8Button('保留当前对话','cancelReset')+'</div></div></div>';return '';}
+function ai8Render(){const chat=ai8Panel.querySelector('.a-chat'),y=chat?.scrollTop||0,follow=ai8.follow;const input=ai8Panel.querySelector('#ai8Input')?.value||'';ai8Panel.hidden=!ai8.open;ai8Panel.innerHTML='<header class="a-head"><div class="a-mark">✦</div><div><b>AI辅助调度</b><small>事件研判 · 协作建议 · 进展跟踪</small></div><button class="a-close" data-ai8="close" aria-label="关闭AI辅助">×</button></header><div class="a-context"><i></i>关联：云景广场突发纠纷<span class="a-task-state">'+(ai8.dispatchId?'已关联调度':'待确认后执行')+'</span></div><div class="a-chat" role="log" aria-label="调度对话">'+ai8.messages.map(m=>'<article class="a-msg '+m.role+'"><div class="a-author"><i>'+(m.role==='ai'?'✦':'')+'</i>'+(m.role==='ai'?'AI辅助':'我')+'</div>'+(m.text?'<div class="a-bubble">'+v3Esc(m.text)+'</div>':'')+(m.card?ai8Card(m.card):'')+'</article>').join('')+'</div><div class="a-input"><div class="a-quick">'+ai8Button('当前有哪些紧急事项？','events')+ai8Button('分析当前事件','suggest')+ai8Button('查看调度进展','progress')+'</div><div class="a-entry"><textarea id="ai8Input" placeholder="询问当前事件，或输入“帮我安排一下”" aria-label="输入问题">'+v3Esc(input)+'</textarea><button class="primary a-send" data-ai8="send">发送</button></div><div class="a-toolbar">'+ai8Button(ai8.paused?'继续播报':'暂停播报','pause',ai8.phase!=='running')+ai8Button('回到最新消息','latest')+'<button class="a-reset" data-ai8="reset">重新开始场景</button></div></div>';const body=ai8Panel.querySelector('.a-chat');body.scrollTop=follow?body.scrollHeight:y;body.addEventListener('scroll',()=>{ai8.follow=body.scrollHeight-body.scrollTop-body.clientHeight<60;});}
+function ai8Show(){ai8.open=true;ai8Render();}
+function ai8Suggest(){if(ai8.phase==='running'||ai8.phase==='summary'||ai8.phase==='endConfirm'||ai8.phase==='complete'){ai8Message('已有关联调度，请先查看当前进展，或在确认后重新开始场景。');return;}if(ai8.phase==='confirm'||ai8.phase==='adjust'){ai8Message('协作建议已生成，请核对上方方案后确认下发，或调整接收人。');return;}ai8.phase='confirm';ai8Message('已整理当前事项并匹配属地组织与协作单位。建议公安负责核实处置，物业协助秩序与通道维护，社区负责沟通联络。是否按以下方案下发通知？','suggestion');}
+function ai8Confirm(){if(ai8.phase!=='confirm')return;const people=V3_PEOPLE.filter(p=>ai8.selected.has(p.id));if(!people.length){ai8Message('请至少选择一名接收人后重新核对。');return;}ai8.phase='running';if(v3.active&&!v3.records.some(d=>d.id===v3.active.id))v3.records.unshift(v3.active);const d={id:'JB-20261211-'+String(v3.serial++).padStart(4,'0'),title:v3.title,address:v3.address,requirement:'协助围观群众引导、公共通道维护与沟通联络，公安依法开展核实处置。',safety:'社会协作人员不替代执法，异常情况及时报告。',status:'处置中',recipients:people.map(p=>({...p,read:false,accept:'pending',arrived:false,feedback:'',times:{}})),logs:[]};v3.active=d;ai8.dispatchId=d.id;ai8.step=0;ai8.paused=false;v3Log(d,'AI辅助方案经发起人确认，向 '+people.length+' 名接收人下发协作通知。');v3Persist();ai8Message('已按确认方案创建协作调度，并向'+people.length+'名接收人下发通知。我会持续汇总查看、接收、到场与反馈情况。','execution');ai8.messages.push({role:'ai',card:'progress'});ai8Render();ai8Schedule();}
+function ai8Schedule(){if(ai8.timer!==null)clearTimeout(ai8.timer);ai8.timer=null;if(ai8.phase==='running'&&!ai8.paused)ai8.timer=setTimeout(()=>{ai8.timer=null;ai8Tick();},4000);}
+function ai8Sync(){v3Persist();if(!v3Panel.hidden&&v3.tab==='current'&&v3.viewing===ai8.dispatchId)v3Current(ai8.dispatchId);if(document.getElementById('emergencyModal').classList.contains('show'))renderEmergencyModal();}
+function ai8Tick(){if(ai8.phase!=='running'||ai8.paused)return;const d=ai8Task();if(!d||d.status!=='处置中'){ai8.phase='summary';ai8Message('当前调度状态已变化，已停止进度播报，请查看处置记录。');return;}const ps=d.recipients,now=new Date().toLocaleString('zh-CN',{hour12:false});let text='';const accepted=ps.filter((p,i)=>i!==Math.min(4,ps.length-1)&&i!==ps.length-1);
+ if(ai8.step===0){ps.slice(0,Math.max(1,ps.length-1)).forEach(p=>{p.read=true;p.times.read=now;});text=ps.filter(p=>p.read).length+'名接收人已查看通知，'+ps.filter(p=>!p.read).length+'名尚未查看。';}
+ if(ai8.step===1){accepted.forEach(p=>{p.read=true;p.accept='accepted';p.times.accept=now;});const unable=ps.length>1?ps[Math.min(4,ps.length-2)]:null;if(unable){unable.read=true;unable.accept='unable';}text=ps.filter(p=>p.accept==='accepted').length+'人已确认接收，'+ps.filter(p=>p.accept==='unable').map(p=>p.name).join('、')+(unable?'反馈无法参与；':'')+ps.filter(p=>p.accept==='pending').length+'人待明确响应。';}
+ if(ai8.step===2){const at=ps.filter(p=>p.accept==='accepted').filter((p,i)=>i===0||i===2).slice(0,2);at.forEach(p=>{p.arrived=true;p.times.arrive=now;});text=at.length?at.map(p=>p.name).join('、')+'已确认到场，正在开展现场核实与秩序协助。':'暂未收到到场确认，建议由负责人核对参与情况。';}
+ if(ai8.step===3){const at=ps.filter(p=>p.arrived);at.forEach((p,i)=>{p.feedback=i===0?'已核实现场情况，正按事项性质开展后续处理。':'公共通道保持畅通，已开展便民解释与秩序引导。';p.times.feedback=now;});text=at.length?'已收到'+at.length+'条现场反馈：核实工作正在推进，协作人员按职责提供引导与联络服务。':'尚未收到现场反馈，建议联系参与单位核对协助进展。';}
+ if(ai8.step===4){ps.filter(p=>p.accept==='pending').forEach(p=>{p.read=true;p.accept='accepted';p.times.read=p.times.read||now;p.times.accept=now;});text='当前'+ps.length+'名接收人均已明确响应，其中'+ps.filter(p=>p.accept==='accepted').length+'人确认参与、'+ps.filter(p=>p.accept==='unable').length+'人无法参与。';}
+ v3Log(d,text);ai8.step++;ai8Sync();ai8Message(text);if(ai8.step>=5){ai8.phase='summary';ai8Message('已汇总本轮协作进展。纠纷具体处理结果与后续事项仍需现场负责人确认。可按实际需要补充协作人员，或核对现场协助事项后结束调度。');}ai8Render();ai8Schedule();}
+function ai8Submit(){const input=ai8Panel.querySelector('#ai8Input'),text=input.value.trim();if(!text)return;input.value='';ai8.follow=true;ai8.messages.push({role:'user',text});if(/暂停/.test(text)){ai8.paused=true;ai8Schedule();ai8Message('已暂停进度播报，调度记录保持不变。');return;}if(/继续|恢复/.test(text)&&ai8.phase==='running'){ai8.paused=false;ai8Schedule();ai8Message('已恢复进度播报。');return;}if(/^(确认|我确认|确认并下发|同意|同意下发|按方案下发|可以下发|执行方案)[。！!]*$/.test(text)&&ai8.phase==='confirm'){ai8Confirm();return;}if(/进展|进度|响应/.test(text)){ai8Message(ai8Task()?'当前进展已更新在上方总览卡，可查看人员响应与处置记录。':'尚未创建本次AI协作调度，请先生成方案并确认下发。');return;}if(/安排|分析|建议|方案|调度/.test(text)){ai8Suggest();return;}if(/紧急|事件|事项|有什么|有啥/.test(text)){if(ai8.phase==='idle')ai8.phase='event';ai8Message('当前有1起需要继续协调的事项：云景广场商户与顾客因消费问题发生争执，引发围观。建议核实现场情况，同步联系物业与社区开展协作。','event');return;}ai8Message('当前可协助处理云景广场纠纷事件。你可以询问“当前有哪些紧急事项”“帮我安排一下”或“查看调度进展”。');}
+ai8Entry.addEventListener('click',ai8Show);
+ai8Panel.addEventListener('click',e=>{const b=e.target.closest('[data-ai8]');if(!b||b.disabled)return;const a=b.dataset.ai8;if(a==='close'){ai8.open=false;ai8Panel.hidden=true;return;}if(a==='send'){ai8Submit();return;}if(a==='events'){if(ai8.phase==='idle')ai8.phase='event';ai8Message('当前有1起需要继续协调的事项。建议先核实现场情况，再明确协作职责。','event');}if(a==='suggest')ai8Suggest();if(a==='confirm')ai8Confirm();if(a==='adjust'&&ai8.phase==='confirm'){ai8.phase='adjust';ai8Message('请调整接收人，保存后重新核对方案。','pick');}if(a==='savePick'&&ai8.phase==='adjust'){if(!ai8.selected.size){ai8Message('请至少选择一名接收人。');return;}ai8.phase='confirm';ai8Message('接收范围已调整，请重新确认以下方案。','suggestion');}if(a==='defer'&&ai8.phase==='confirm'){ai8.phase='deferred';ai8Message('已暂缓下发，未创建本次调度。需要时可重新生成建议。');}if(a==='progress')ai8Message(ai8Task()?'最新响应与反馈已汇总在进展总览卡中。':'尚未创建本次AI协作调度，请先确认方案。');if(a==='pause'&&ai8.phase==='running'){ai8.paused=!ai8.paused;ai8Schedule();ai8Render();}if(a==='latest'){ai8.follow=true;ai8Render();}if(a==='detail'){openEmergencyModal();}if(a==='locate')v3Open('location');if(a==='workbench'){if(ai8Task())v3Current(ai8.dispatchId);else v3Current();}if(a==='supplement'&&ai8Task()?.status==='处置中'){v3.addTo=ai8.dispatchId;v3.selected.clear();v3.notice='请选择补充人员，再确认追加；现有接收人自动去重。';v3Open();}if(a==='endReview'&&ai8Task()?.status==='处置中'&&ai8.phase!=='running'){ai8.phase='endConfirm';ai8Message('请核对现场协助事项是否完成，并明确后续责任安排。','end');}if(a==='continue'&&ai8.phase==='endConfirm'){ai8.phase='summary';ai8Message('调度继续保留为处置中，可继续跟进现场反馈。');}if(a==='finish'&&ai8.phase==='endConfirm'){const reason=document.getElementById('ai8EndReason').value.trim(),follow=document.getElementById('ai8Followup').value.trim(),d=ai8Task();if(!reason||!follow){document.getElementById('ai8Error').textContent='请填写结束说明及后续跟进安排。';return;}if(!d||d.status!=='处置中')return;d.status='已结束';v3Log(d,'发起人确认结束协作：'+reason+'；后续跟进：'+follow);ai8.phase='complete';ai8Sync();ai8Message('本次协作调度已结束，响应记录与现场反馈已保留。后续安排：'+follow+'。协作结束不代表纠纷已彻底解决。');}if(a==='reset'){ai8Message('重新开始前请确认是否保留当前播报。','reset');}if(a==='cancelReset'){ai8.messages=ai8.messages.filter(m=>m.card!=='reset');ai8Render();}if(a==='doReset'){if(ai8.timer!==null)clearTimeout(ai8.timer);Object.assign(ai8,{messages:[{role:'ai',text:'已重新开始。你可以询问当前事件，或让我生成协作建议。'}],phase:'idle',selected:new Set(V3_PEOPLE.slice(0,6).map(p=>p.id)),dispatchId:null,timer:null,step:0,paused:false,follow:true});ai8Render();}});
+ai8Panel.addEventListener('change',e=>{if(e.target.dataset.ai8Person&&ai8.phase==='adjust'){const id=e.target.dataset.ai8Person;if(e.target.checked)ai8.selected.add(id);else ai8.selected.delete(id);}});
+['pointerdown','mousedown','dblclick','wheel'].forEach(t=>ai8Panel.addEventListener(t,e=>e.stopPropagation()));
+// Show the destination instead of leaving it obscured behind the conversation.
+ai8Panel.addEventListener('click',e=>{const b=e.target.closest('[data-ai8]');if(b&&!b.disabled&&['workbench','locate','supplement'].includes(b.dataset.ai8)){ai8.open=false;ai8Panel.hidden=true;}});
+ai8Panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){ai8.open=false;ai8Panel.hidden=true;}if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='ai8Input'&&!e.isComposing){e.preventDefault();ai8Submit();}});
+window.__aiAssistV8={state:ai8,open:ai8Show,tick:ai8Tick};
 
 /* [临时调试导出，验收后删除] */
 window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: goLevel,
