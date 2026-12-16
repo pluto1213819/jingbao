@@ -809,7 +809,8 @@
   overflow:hidden;}
 #ovLeft{left:16px;top:84px;width:350px;height:900px;}
 #ovRight{right:16px;top:84px;width:316px;height:900px;}
-#ovLayerDock{right:16px;top:84px;width:316px;max-height:660px;z-index:46;}
+#ovLayerDock{right:16px;top:84px;width:316px;max-height:660px;z-index:46;
+  background:linear-gradient(180deg, rgba(11,28,54,.985) 0%, rgba(7,18,38,.985) 100%);}
 #stage.ov-on #ovLeft,#stage.ov-on #ovRight{display:flex;}
 #stage.ov-on #ovLayerDock.open{display:flex;}
 #stage.ov-on #leftPanel,#stage.ov-on #rightPanel{display:none!important;}
@@ -7796,7 +7797,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ['重点人员跨辖区活动', '人员布控 · 卡口轨迹碰撞', '系统发现重点人员跨辖区进入开发区，卡口轨迹连续命中 3 个点位，需属地核实。']
     ] },
     { type: '矛盾纠纷预警', count: 5, tpl: [
-      ['同一纠纷 7 日内重复报警 3 次', '重复报警关联研判', '系统关联 110 接处警数据，发现同一地址因邻里纠纷 7 日内重复报警 3 次，存在矛盾升级风险。'],
+      ['同一纠纷重复报警 3 次', '重复报警关联研判', '系统关联 110 接处警数据，发现同一地址因邻里纠纷 7 日内重复报警 3 次，存在矛盾升级风险。'],
       ['邻里纠纷升级风险', '矛盾纠纷风险模型', '系统研判该纠纷双方近期多次发生言语冲突，且涉及人员情绪激烈，存在升级为治安案件风险。'],
       ['家庭矛盾反复报警', '重复报警关联研判', '系统关联发现同一家庭 72 小时内报警 2 次，涉及家庭暴力苗头，建议提前介入调解。'],
       ['劳资纠纷群体性苗头', '矛盾纠纷风险模型', '系统监测到某工地多名工人集中反映欠薪问题，存在聚集讨薪苗头。'],
