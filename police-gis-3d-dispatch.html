@@ -1133,44 +1133,44 @@ const DATA = {
 
   /* ---------- 派出所指标（全部模拟） ---------- */
   policeStations: [
-    { stationCode: 'PCS001', stationName: '云鹏道派出所', alarmCount: 412, caseCount: 86, realPopulation: 42180, deviceOnlineRate: 98.6, yoy: 3.2, mom: -1.1, cx: -30, cz: -56, trend: [318, 342, 336, 371, 358, 392, 412] },
-    { stationCode: 'PCS002', stationName: '东区派出所', alarmCount: 386, caseCount: 79, realPopulation: 38640, deviceOnlineRate: 97.8, yoy: 1.8, mom: 0.6, cx: 46, cz: -30, trend: [301, 322, 318, 344, 352, 361, 386] },
-    { stationCode: 'PCS003', stationName: '西区派出所', alarmCount: 341, caseCount: 71, realPopulation: 34260, deviceOnlineRate: 96.9, yoy: -0.9, mom: 1.4, cx: -76, cz: -24, trend: [288, 296, 311, 302, 318, 327, 341] },
-    { stationCode: 'PCS004', stationName: '环区派出所', alarmCount: 298, caseCount: 64, realPopulation: 29840, deviceOnlineRate: 98.1, yoy: 2.4, mom: -0.4, cx: -6, cz: 6, trend: [246, 258, 251, 269, 281, 274, 298] },
-    { stationCode: 'PCS005', stationName: '丝路派出所', alarmCount: 264, caseCount: 57, realPopulation: 26310, deviceOnlineRate: 95.7, yoy: -1.6, mom: -2.1, cx: 62, cz: 34, trend: [231, 238, 244, 236, 251, 258, 264] }
+    { stationCode: 'PCS001', stationName: '云鹏道派出所', alarmCount: 412, caseCount: 86, realPopulation: 42180, deviceOnlineRate: 98.6, yoy: 3.2, mom: -1.1, cx: 34, cz: 2, trend: [318, 342, 336, 371, 358, 392, 412] },
+    { stationCode: 'PCS002', stationName: '东区派出所', alarmCount: 386, caseCount: 79, realPopulation: 38640, deviceOnlineRate: 97.8, yoy: 1.8, mom: 0.6, cx: 38, cz: -32, trend: [301, 322, 318, 344, 352, 361, 386] },
+    { stationCode: 'PCS003', stationName: '西区派出所', alarmCount: 341, caseCount: 71, realPopulation: 34260, deviceOnlineRate: 96.9, yoy: -0.9, mom: 1.4, cx: -72, cz: 20, trend: [288, 296, 311, 302, 318, 327, 341] },
+    { stationCode: 'PCS004', stationName: '环区派出所', alarmCount: 298, caseCount: 64, realPopulation: 29840, deviceOnlineRate: 98.1, yoy: 2.4, mom: -0.4, cx: -6, cz: 48, trend: [246, 258, 251, 269, 281, 274, 298] },
+    { stationCode: 'PCS005', stationName: '丝路派出所', alarmCount: 264, caseCount: 57, realPopulation: 26310, deviceOnlineRate: 95.7, yoy: -1.6, mom: -2.1, cx: -48, cz: 57, trend: [231, 238, 244, 236, 251, 258, 264] }
   ],
 
   /* ---------- 道路 ---------- */
   roads: [
-    { roadCode: 'RD01', roadName: '云鹏道', level: 'main', points: [[-100, -52], [-40, -53], [20, -52], [90, -50]] },
-    { roadCode: 'RD02', roadName: '耀华道', level: 'main', points: [[-96, -18], [-30, -18], [30, -18], [92, -16]] },
+    { roadCode: 'RD01', roadName: '祥云道', level: 'main', points: [[-100, -52], [-40, -53], [20, -52], [90, -50]] },
+    { roadCode: 'RD02', roadName: '北环道', level: 'main', points: [[-96, -18], [-30, -18], [30, -18], [92, -16]] },
     { roadCode: 'RD03', roadName: '友谊路', level: 'main', points: [[-56, -70], [-56, -20], [-55, 18], [-55, 60]] },
     { roadCode: 'RD04', roadName: '华祥路', level: 'main', points: [[8, -70], [8, -20], [9, 20], [10, 62]] },
     { roadCode: 'RD05', roadName: '和平路', level: 'main', points: [[-92, -70], [-92, -20], [-90, 20], [-89, 56]] },
-    { roadCode: 'RD06', roadName: '北凤道', level: 'sub', points: [[-88, 30], [-30, 31], [30, 30], [84, 28]] },
-    { roadCode: 'RD07', roadName: '祥云道', level: 'sub', points: [[-90, 6], [-30, 7], [30, 6], [86, 5]] },
-    { roadCode: 'RD08', roadName: '汇源道', level: 'sub', points: [[-80, 46], [-20, 47], [40, 46], [76, 44]] },
+    { roadCode: 'RD06', roadName: '金源道', level: 'sub', points: [[-88, 30], [-30, 31], [30, 30], [84, 28]] },
+    { roadCode: 'RD07', roadName: '润泽道', level: 'sub', points: [[-90, 6], [-30, 7], [30, 6], [86, 5]] },
+    { roadCode: 'RD08', roadName: '艺术大道', level: 'sub', points: [[-80, 46], [-20, 47], [40, 46], [76, 44]] },
     { roadCode: 'RD09', roadName: '凤鸣道', level: 'sub', points: [[-90, -64], [-30, -65], [30, -64], [70, -62]] },
     { roadCode: 'RD10', roadName: '四海路', level: 'sub', points: [[66, -68], [66, -20], [67, 20], [68, 58]] },
     { roadCode: 'RD11', roadName: '化辛路', level: 'sub', points: [[40, -66], [40, -20], [41, 20], [42, 56]] },
-    { roadCode: 'RD12', roadName: '富中路', level: 'sub', points: [[-28, -68], [-28, -20], [-27, 20], [-26, 58]] },
-    { roadCode: 'RD13', roadName: '国槐路', level: 'sub', points: [[84, -50], [84, -10], [85, 20], [86, 48]] },
-    { roadCode: 'RD14', roadName: '银河北路', level: 'sub', points: [[-74, -66], [-74, -20], [-73, 20], [-72, 54]] },
-    { roadCode: 'RD15', roadName: '毕升路', level: 'sub', points: [[30, -64], [30, -20], [31, 20], [32, 54]] },
-    { roadCode: 'RD16', roadName: '桐西路', level: 'sub', points: [[-44, -68], [-44, -20], [-43, 20], [-42, 54]] },
+    { roadCode: 'RD12', roadName: '毕升路', level: 'sub', points: [[-28, -68], [-28, -20], [-27, 20], [-26, 58]] },
+    { roadCode: 'RD13', roadName: '东环路', level: 'sub', points: [[84, -50], [84, -10], [85, 20], [86, 48]] },
+    { roadCode: 'RD14', roadName: '新华路', level: 'sub', points: [[-74, -66], [-74, -20], [-73, 20], [-72, 54]] },
+    { roadCode: 'RD15', roadName: '花园道', level: 'sub', points: [[30, -64], [30, -20], [31, 20], [32, 54]] },
+    { roadCode: 'RD16', roadName: '常甫路', level: 'sub', points: [[-44, -68], [-44, -20], [-43, 20], [-42, 54]] },
     { roadCode: 'RD17', roadName: '滨河路', level: 'sub', points: [[-88, 58], [-40, 55], [0, 57], [40, 55], [76, 54]] },
-    { roadCode: 'RD18', roadName: '张衡路', level: 'sub', points: [[-84, -36], [-40, -35], [0, -36], [62, -34]] },
-    { roadCode: 'RD19', roadName: '圣陶路', level: 'sub', points: [[-86, 20], [-40, 21], [0, 20], [80, 19]] },
-    { roadCode: 'RD20', roadName: '詹天佑路', level: 'sub', points: [[50, -58], [50, -20], [51, 20], [52, 52]] }
+    { roadCode: 'RD18', roadName: '明珠道', level: 'sub', points: [[-84, -36], [-40, -35], [0, -36], [62, -34]] },
+    { roadCode: 'RD19', roadName: '金光道', level: 'sub', points: [[-86, 20], [-40, 21], [0, 20], [80, 19]] },
+    { roadCode: 'RD20', roadName: '文丰路', level: 'sub', points: [[50, -58], [50, -20], [51, 20], [52, 52]] }
   ],
 
   /* ---------- 关键点位：五大派出所（沿用原地标灯塔样式） ---------- */
   poi: [
-    { poiCode: 'PCS001', poiName: '云鹏道派出所', category: '派出所', cx: -30, cz: -56 },
-    { poiCode: 'PCS002', poiName: '东区派出所', category: '派出所', cx: 46, cz: -30 },
-    { poiCode: 'PCS003', poiName: '西区派出所', category: '派出所', cx: -76, cz: -24 },
-    { poiCode: 'PCS004', poiName: '环区派出所', category: '派出所', cx: -6, cz: 6 },
-    { poiCode: 'PCS005', poiName: '丝路派出所', category: '派出所', cx: 62, cz: 34 }
+    { poiCode: 'PCS001', poiName: '云鹏道派出所', category: '派出所', cx: 34, cz: 2 },
+    { poiCode: 'PCS002', poiName: '东区派出所', category: '派出所', cx: 38, cz: -32 },
+    { poiCode: 'PCS003', poiName: '西区派出所', category: '派出所', cx: -72, cz: 20 },
+    { poiCode: 'PCS004', poiName: '环区派出所', category: '派出所', cx: -6, cz: 48 },
+    { poiCode: 'PCS005', poiName: '丝路派出所', category: '派出所', cx: -48, cz: 57 }
   ],
 
   /* ---------- 可调用警力（云鹏道派出所巡逻组） ---------- */
@@ -2232,12 +2232,12 @@ function buildRoads() {
 
   /* 主干道路名 */
   const labels = [
-    { n: '云鹏道', x: -64, z: -52 },
-    { n: '耀华道', x: 44, z: -18 },
+    { n: '祥云道', x: -64, z: -52 },
+    { n: '北环道', x: 44, z: -18 },
     { n: '友谊路', x: -56, z: 34 },
     { n: '华祥路', x: 8, z: 40 },
     { n: '和平路', x: -92, z: 30 },
-    { n: '北凤道', x: -58, z: 30 },
+    { n: '金源道', x: -58, z: 30 },
     { n: '四海路', x: 66, z: -50 }
   ];
   labels.forEach(function (l) {
@@ -2260,11 +2260,11 @@ function buildPoliceZones() {
   const g = new THREE.Group();
   const zonePickables = [];
   const zones = [
-    { station: 'PCS001', poly: [[-88, -70], [-14, -70], [-6, -50], [-26, -36], [-66, -40], [-92, -54]] },
-    { station: 'PCS002', poly: [[16, -70], [74, -70], [90, -44], [58, -22], [20, -30], [8, -48]] },
-    { station: 'PCS003', poly: [[-96, -46], [-66, -38], [-34, -34], [-40, -14], [-76, -10], [-96, -22]] },
-    { station: 'PCS004', poly: [[-34, -12], [12, -18], [46, 0], [36, 32], [-8, 40], [-36, 18]] },
-    { station: 'PCS005', poly: [[30, 0], [86, -4], [92, 26], [78, 50], [30, 54], [18, 26]] }
+    { station: 'PCS001', poly: [[98, -8], [98, 66], [61, 66], [-22, -6], [-25, -22]] },
+    { station: 'PCS002', poly: [[-45, -66], [98, -66], [98, -8], [-25, -22]] },
+    { station: 'PCS003', poly: [[-98, -66], [-45, -66], [-25, -22], [-22, -6], [-34, 21], [-98, 63]] },
+    { station: 'PCS004', poly: [[-22, -6], [61, 66], [-24, 66], [-34, 21]] },
+    { station: 'PCS005', poly: [[-24, 66], [-98, 66], [-98, 63], [-34, 21]] }
   ];
 
   zones.forEach(function (z) {
