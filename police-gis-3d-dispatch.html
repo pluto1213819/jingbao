@@ -782,13 +782,25 @@
   #fatal small{font-size:12px;color:#7fa3c9;letter-spacing:1px;line-height:1.8;}
 </style>
 <style id="ovProtoStyle">
-/* ================= v14 总体态势原型（仅追加样式，不改原辖区管理样式） ================= */
+/* ================= v15 总体态势（原型层：列表详情 / 地图定位 / 图层入口） ================= */
 #topbar .brand{min-width:0;flex:none;}
-.mode-switch{display:flex;align-items:center;gap:8px;margin-left:26px;margin-right:8px;flex:none;}
-.mode-btn{height:38px;padding:0 20px;border-radius:8px;cursor:pointer;font-family:var(--font-cn);font-size:15px;font-weight:700;letter-spacing:2px;color:#9fc6e8;background:rgba(14,40,76,.55);border:1px solid rgba(74,180,255,.30);transition:all .22s var(--ease);white-space:nowrap;}
-.mode-btn:hover{background:rgba(30,88,156,.72);color:#eaf7ff;border-color:rgba(120,210,255,.6);}
-.mode-btn.on{color:#fff;background:linear-gradient(180deg, rgba(56,150,255,.95), rgba(20,92,190,.95));border-color:#7fdcff;box-shadow:0 0 20px rgba(56,225,255,.42), 0 0 0 1px rgba(255,255,255,.12) inset;}
 
+/* ---- 顶栏右侧：总体态势 / 辖区管理 切换（紧急事件 与 巡演 T 之间） ---- */
+.mode-switch{display:inline-flex;align-items:center;flex:none;margin:0 1px;}
+.mode-switch .mode-btn{height:34px;padding:0 13px;border-radius:6px;border:1px solid rgba(74,180,255,.30);
+  background:rgba(28,80,140,.35);color:#bfe4ff;font-family:var(--font-cn);font-size:13px;font-weight:600;
+  letter-spacing:1px;cursor:pointer;transition:all .22s var(--ease);white-space:nowrap;}
+.mode-switch .mode-btn:first-child{border-radius:6px 0 0 6px;border-right-width:0;}
+.mode-switch .mode-btn:last-child{border-radius:0 6px 6px 0;}
+.mode-switch .mode-btn:hover{background:rgba(46,128,214,.55);border-color:rgba(110,220,255,.7);color:#fff;}
+.mode-switch .mode-btn.on{position:relative;z-index:1;color:#fff;
+  background:linear-gradient(180deg,rgba(56,150,255,.95),rgba(20,92,190,.95));
+  border-color:#5fe0ff;box-shadow:0 0 16px rgba(56,225,255,.35);}
+#btnOvLayer{display:none;}
+#stage.ov-on #btnOvLayer{display:inline-block;}
+#stage.ov-on #btnLayer{display:none!important;}
+
+/* ---- 态势面板容器 ---- */
 #ovLeft,#ovRight,#ovLayerDock{display:none;flex-direction:column;position:absolute;z-index:30;border-radius:10px;
   background:linear-gradient(180deg, rgba(9,24,48,.88) 0%, rgba(6,16,34,.80) 100%);
   border:1px solid rgba(74,180,255,.22);
@@ -797,11 +809,11 @@
   overflow:hidden;}
 #ovLeft{left:16px;top:84px;width:258px;height:900px;}
 #ovRight{left:1646px;top:84px;width:258px;height:524px;}
-#ovLayerDock{left:1646px;top:620px;width:258px;height:364px;z-index:34;}
-#stage.ov-on #ovLeft,#stage.ov-on #ovRight,#stage.ov-on #ovLayerDock{display:flex;}
+#ovLayerDock{right:16px;top:84px;width:258px;max-height:566px;z-index:46;}
+#stage.ov-on #ovLeft,#stage.ov-on #ovRight{display:flex;}
+#stage.ov-on #ovLayerDock.open{display:flex;}
 #stage.ov-on #leftPanel,#stage.ov-on #rightPanel{display:none!important;}
 #stage.ov-on #drawer{display:none!important;}
-#stage.ov-on #btnLayer{display:none!important;}
 
 .ov-bd{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 12px 10px;scrollbar-width:thin;}
 .ov-bd::-webkit-scrollbar{width:5px;}
@@ -836,19 +848,6 @@
 .ov-numrow .u{font-size:12px;color:#8fb2d4;letter-spacing:1px;}
 .ov-numrow .note{margin-left:auto;font-size:10.5px;color:#7fa3c9;letter-spacing:.5px;text-align:right;line-height:1.45;}
 
-.ov-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0 9px;}
-.ov-split.tri{grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 9px;}
-.ov-kv{padding:8px 9px;border-radius:8px;background:rgba(8,24,50,.55);border:1px solid rgba(74,180,255,.14);}
-.ov-kv .k{font-size:11px;color:#82a6ca;letter-spacing:1px;display:flex;align-items:center;gap:5px;white-space:nowrap;}
-.ov-kv .k i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;}
-.ov-kv .v{font-family:var(--font-num);font-size:24px;font-weight:700;line-height:1.15;margin-top:3px;color:#d8f0ff;}
-.ov-kv .v small{font-family:var(--font-cn);font-size:10.5px;font-weight:400;color:#7fa3c9;margin-left:3px;}
-.ov-kv.done .v{color:#6ff0d0;}
-.ov-kv.todo .v{color:#ff9aa6;}
-.ov-split.tri .ov-kv{padding:7px 6px;text-align:center;}
-.ov-split.tri .ov-kv .k{justify-content:center;}
-.ov-split.tri .ov-kv .v{font-size:20px;}
-
 .ov-prog{height:6px;border-radius:3px;background:rgba(8,26,52,.9);overflow:hidden;margin:2px 0 5px;}
 .ov-prog i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#1b8fd0,#38e1ff);box-shadow:0 0 8px rgba(56,225,255,.45);}
 .ovs-card.rose .ov-prog i{background:linear-gradient(90deg,#b5344b,#ff7d8f);}
@@ -869,10 +868,11 @@
 .ov-statusline span{display:flex;align-items:center;gap:4px;}
 .ov-statusline i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;}
 .ov-statusline b{font-family:var(--font-num);font-size:14px;color:#e3f3ff;font-weight:700;}
-.ov-grid2,.ov-grid4{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 8px;}
-.ov-grid2 .ov-kv{padding:7px 8px;}
-.ov-grid2 .ov-kv .v{font-size:19px;margin-top:1px;}
-.ov-grid4{grid-template-columns:repeat(4,1fr);gap:6px;margin:7px 0 6px;}
+.ov-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:7px 0 6px;}
+.ov-kv{padding:8px 9px;border-radius:8px;background:rgba(8,24,50,.55);border:1px solid rgba(74,180,255,.14);}
+.ov-kv .k{font-size:11px;color:#82a6ca;letter-spacing:1px;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.ov-kv .v{font-family:var(--font-num);font-size:24px;font-weight:700;line-height:1.15;margin-top:3px;color:#d8f0ff;}
+.ov-kv .v small{font-family:var(--font-cn);font-size:10.5px;font-weight:400;color:#7fa3c9;margin-left:3px;}
 .ov-grid4 .ov-kv{padding:6px 3px;text-align:center;}
 .ov-grid4 .ov-kv .k{justify-content:center;display:block;font-size:10px;letter-spacing:0;text-align:center;}
 .ov-grid4 .ov-kv .v{font-size:19px;margin-top:2px;line-height:1.1;}
@@ -886,11 +886,95 @@
 #ovRight .ov-rows{gap:5px;}
 #ovRight .ov-row{font-size:11px;}
 #ovRight .ov-row .nm{width:82px;}
-.ov-foot{margin-top:2px;padding:8px 10px;border-radius:7px;font-size:10.5px;line-height:1.7;color:#7e9dbb;
-  background:rgba(10,26,50,.5);border:1px dashed rgba(74,180,255,.16);}
-.ov-foot b{color:#9fc4e4;font-weight:600;}
 
-/* ---- 右下角常驻图层 ---- */
+/* ---- 左列：今日警情 / 预警信息 列表 ---- */
+#ovLeft .ov-bd{display:flex;flex-direction:column;gap:9px;overflow:hidden;padding:10px 9px 10px 11px;}
+.ovs-card.ov-listcard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin-bottom:0;padding:9px 7px 6px 12px;}
+.ov-listcard.rose{flex:1.32 1 0;}
+.ov-listcard.amber{flex:1 1 0;}
+.ov-lhd{flex:none;}
+.ov-lhd-top{display:flex;align-items:center;gap:6px;}
+.ov-lhd-top .t{font-size:14px;font-weight:700;letter-spacing:2px;color:#d9efff;}
+.ov-pill{margin-left:auto;font-size:9px;letter-spacing:.3px;padding:2px 5px;border-radius:3px;white-space:nowrap;
+  color:#8fc0e6;border:1px solid rgba(74,180,255,.25);background:rgba(10,30,60,.4);}
+.ovs-card.rose .ov-pill{color:#ffb3bd;border-color:rgba(255,120,130,.35);background:rgba(70,18,28,.35);}
+.ovs-card.amber .ov-pill{color:#ffd08a;border-color:rgba(255,180,90,.35);background:rgba(60,36,10,.35);}
+.ov-lkpi{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin:7px 0 5px;}
+.ov-lkpi .kpi{display:flex;align-items:baseline;gap:3px;white-space:nowrap;}
+.ov-lkpi .kpi b{font-family:var(--font-num);font-size:20px;font-weight:800;line-height:1;color:#d9f2ff;}
+.ov-lkpi .kpi span{font-size:9.5px;color:#7fa3c9;letter-spacing:.3px;}
+.ov-lkpi .kpi.done b{color:#6ff0d0;}
+.ovs-card.rose .ov-lkpi .kpi.todo b{color:#ff9aa6;}
+.ovs-card.amber .ov-lkpi .kpi.todo b{color:#ffc266;}
+.ov-listcard .ov-prog{height:4px;margin:0 0 4px;}
+.ov-lsub{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:#7e9dbb;white-space:nowrap;}
+.ov-lsub span:last-child{color:#6f93b8;}
+
+.ov-evlist{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin-top:6px;padding-right:2px;scrollbar-width:thin;}
+.ov-evlist::-webkit-scrollbar{width:4px;}
+.ov-evlist::-webkit-scrollbar-thumb{background:rgba(74,180,255,.28);border-radius:2px;}
+.ov-ev{position:relative;display:flex;flex-direction:column;gap:2px;padding:5px 6px 5px 7px;border-radius:6px;cursor:pointer;
+  border:1px solid transparent;border-left:2px solid transparent;transition:background .16s var(--ease),border-color .16s var(--ease);}
+.ov-ev:hover{background:rgba(30,80,140,.30);}
+.ov-ev.on{background:rgba(30,90,160,.42);border-color:rgba(95,224,255,.42);border-left-color:#38e1ff;}
+.ov-ev .l1{display:flex;align-items:center;gap:5px;min-width:0;}
+.ov-ev .tm{font-family:var(--font-num);font-size:10px;color:#7fa3c9;flex:none;letter-spacing:.2px;}
+.ov-ev .ttl{flex:1;min-width:0;font-size:11.5px;font-weight:600;color:#dcefff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ov-ev .st{flex:none;font-size:9px;padding:1px 4px;border-radius:3px;letter-spacing:.2px;white-space:nowrap;}
+.ov-ev .st.done{color:#6ff0d0;background:rgba(20,90,80,.45);border:1px solid rgba(80,220,190,.35);}
+.ov-ev .st.doing{color:#ffd166;background:rgba(90,65,12,.45);border:1px solid rgba(255,200,90,.35);}
+.ov-ev .st.todo{color:#ff9aa6;background:rgba(90,22,36,.45);border:1px solid rgba(255,120,140,.35);}
+.ovs-card.amber .ov-ev .st.todo{color:#ffc266;background:rgba(90,58,12,.45);border-color:rgba(255,170,80,.35);}
+.ov-ev .l2{display:flex;align-items:center;gap:5px;min-width:0;font-size:9.5px;color:#8fb0d0;}
+.ov-ev .typ{flex:none;color:#ffb3bd;}
+.ovs-card.amber .ov-ev .typ{color:#ffd08a;}
+.ov-ev .loc{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---- 地图定位浮层 + 处理进度卡 ---- */
+#ovMapLayer{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:26;pointer-events:none;overflow:hidden;}
+#ovEventCard{position:absolute;left:0;top:0;width:300px;display:none;pointer-events:auto;padding:11px 12px 10px;border-radius:10px;
+  background:linear-gradient(170deg, rgba(12,32,62,.97), rgba(6,16,34,.96));
+  border:1px solid rgba(95,224,255,.42);
+  box-shadow:0 14px 44px rgba(0,0,0,.62), 0 0 26px rgba(40,140,255,.16);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);will-change:transform;}
+#ovEventCard.show{display:block;}
+#ovEventCard.k-alarm{border-color:rgba(255,120,140,.5);box-shadow:0 14px 44px rgba(0,0,0,.62), 0 0 26px rgba(255,80,110,.16);}
+#ovEventCard.k-warn{border-color:rgba(255,180,90,.5);box-shadow:0 14px 44px rgba(0,0,0,.62), 0 0 26px rgba(255,170,60,.16);}
+.ec-hd{display:flex;align-items:center;gap:6px;}
+.ec-code{font-family:var(--font-num);font-size:10px;color:#7fa3c9;letter-spacing:.2px;white-space:nowrap;}
+.ec-st{margin-left:auto;font-size:9.5px;padding:1px 6px;border-radius:3px;white-space:nowrap;}
+.ec-st.done{color:#6ff0d0;background:rgba(20,90,80,.45);border:1px solid rgba(80,220,190,.35);}
+.ec-st.doing{color:#ffd166;background:rgba(90,65,12,.45);border:1px solid rgba(255,200,90,.35);}
+.ec-st.todo{color:#ff9aa6;background:rgba(90,22,36,.45);border:1px solid rgba(255,120,140,.35);}
+.ec-x{flex:none;width:18px;height:18px;line-height:15px;text-align:center;border-radius:4px;border:1px solid rgba(74,180,255,.25);
+  color:#8fc0e6;font-size:13px;cursor:pointer;user-select:none;}
+.ec-x:hover{background:rgba(56,225,255,.14);color:#fff;}
+.ec-title{font-size:15px;font-weight:700;color:#f0f9ff;letter-spacing:.5px;margin:6px 0 5px;}
+.ec-meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:10.5px;color:#a9c8e6;line-height:1.45;}
+.ec-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ec-meta i{font-style:normal;color:#6f93b8;margin-right:4px;}
+.ec-meta .full{grid-column:1/-1;white-space:normal;}
+.ec-desc{margin:7px 0 8px;padding:6px 8px;border-radius:6px;background:rgba(8,24,50,.55);border:1px solid rgba(74,180,255,.14);
+  font-size:10.5px;line-height:1.55;color:#a9c8e6;}
+.ec-phd{display:flex;justify-content:space-between;font-size:10.5px;color:#8fb0d0;margin-bottom:4px;}
+.ec-phd b{color:#d6efff;font-weight:600;}
+.ec-bar{height:4px;border-radius:2px;background:rgba(8,26,52,.9);overflow:hidden;}
+.ec-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#1b8fd0,#38e1ff);}
+.k-alarm .ec-bar i{background:linear-gradient(90deg,#b5344b,#ff8f9c);}
+.k-warn .ec-bar i{background:linear-gradient(90deg,#b87b1a,#ffc266);}
+.ec-steps{margin-top:7px;display:flex;flex-direction:column;}
+.ec-step{display:flex;align-items:center;gap:7px;font-size:10.5px;color:#6f93b8;line-height:1.2;padding:3px 0;position:relative;}
+.ec-step::before{content:"";position:absolute;left:3px;top:-4px;height:5px;width:1px;background:rgba(74,180,255,.22);}
+.ec-step:first-child::before{display:none;}
+.ec-step .dt{width:7px;height:7px;border-radius:50%;flex:none;background:rgba(90,120,160,.4);border:1px solid rgba(120,160,200,.4);}
+.ec-step.done{color:#bfe0f5;}
+.ec-step.done .dt{background:#38e1ff;border-color:#38e1ff;box-shadow:0 0 6px rgba(56,225,255,.5);}
+.ec-step.active{color:#ffe2a8;}
+.ec-step.active .dt{background:#ffd166;border-color:#ffd166;box-shadow:0 0 8px rgba(255,209,102,.75);animation:pulse 1.4s infinite;}
+.ec-step .nm{flex:1;}
+.ec-step .tm{font-family:var(--font-num);font-size:10px;color:#7fa3c9;}
+
+/* ---- 右上角展开图层（总体态势） ---- */
 #ovLayerDock .ovl-hd{flex:none;height:42px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;user-select:none;
   border-bottom:1px solid rgba(74,180,255,.14);
   background:linear-gradient(180deg, rgba(20,60,110,.55), rgba(10,30,60,.18));}
@@ -899,8 +983,6 @@
 #ovLayerDock .ovl-hd .sub{font-size:10px;color:#6f93b8;letter-spacing:1px;}
 #ovLayerDock .ovl-hd .fold{margin-left:auto;font-size:11px;color:#8fc0e6;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid rgba(74,180,255,.22);}
 #ovLayerDock .ovl-hd:hover .fold{background:rgba(56,225,255,.12);color:#eaf7ff;}
-#ovLayerDock.collapsed{height:auto;}
-#ovLayerDock.collapsed .ovl-bd{display:none;}
 .ovl-bd{padding:7px 11px 8px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;}
 .ovl-bd::-webkit-scrollbar{width:5px;}
 .ovl-bd::-webkit-scrollbar-thumb{background:rgba(74,180,255,.28);border-radius:3px;}
@@ -7389,7 +7471,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   highlightStation: highlightStation };
 
 /* =====================================================================
-   v14 总体态势原型（原型层：不改动原有辖区管理逻辑，只新增模式与图层）
+   v15 总体态势（列表详情 + 地图定位 + 处理进度；原型层，不改动原辖区管理逻辑）
    ===================================================================== */
 (function () {
   const stageEl = document.getElementById('stage');
@@ -7398,14 +7480,16 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   const legendEl = document.getElementById('legend');
   if (!stageEl || !topbarBrand) return;
 
-  /* ---------- 1. 顶栏模式切换（总体态势 / 辖区管理） ---------- */
-  topbarBrand.insertAdjacentHTML('afterend',
+  /* ---------- 1. 顶栏右侧：模式切换 + 总体态势图层入口（紧急事件 与 巡演 T 之间） ---------- */
+  const btnEmergency = document.getElementById('btnEmergency');
+  btnEmergency.insertAdjacentHTML('afterend',
     '<div class="mode-switch" id="modeSwitch">' +
       '<button class="mode-btn on" data-mode="overview" title="领导参观 · 总体态势一屏总览">总体态势</button>' +
       '<button class="mode-btn" data-mode="jurisdiction" title="辖区管理 · 原有三维下钻页面">辖区管理</button>' +
-    '</div>');
+    '</div>' +
+    '<button class="tb-btn" id="btnOvLayer" title="总体态势图层（场所 / 警力 / 警情 / 预警 / 视频）">图层</button>');
 
-  /* ---------- 2. 场所 / 预警 图层定义（原型演示点位，坐标为场景示意） ---------- */
+  /* ---------- 2. 场所图层定义（原型演示点位，坐标为场景示意） ---------- */
   const OV_PLACE_DEFS = [
     { key: 'school',   label: '学校',     count: 6,  color: '#ffd166', hex: 0xffd166, text: '#ffe4a3', bg: 'rgba(46,34,8,0.88)',   border: 'rgba(255,209,102,0.55)' },
     { key: 'hospital', label: '医院',     count: 3,  color: '#ff8fa3', hex: 0xff8fa3, text: '#ffd3dc', bg: 'rgba(50,14,24,0.88)',  border: 'rgba(255,143,163,0.55)' },
@@ -7439,10 +7523,6 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ['网格09', -84, -38], ['网格10', 84, -40], ['网格11', -90, 40], ['网格12', 88, 64]
     ]
   };
-  const OV_WARN_POINTS = [
-    ['预警 · 重点人员出现', -52, -34], ['预警 · 矛盾纠纷升级', 40, -42], ['预警 · 异常聚集', 56, 30],
-    ['预警 · 重点人员出现', -72, 34], ['预警 · 矛盾纠纷升级', -2, 46], ['预警 · 异常聚集', 68, 8]
-  ];
 
   /* ---------- 3. 场景内新增原型标记（不加入拾取列表，避免干扰原交互） ---------- */
   const ovPlaceRoot = new THREE.Group();
@@ -7500,61 +7580,275 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ovPlaceGroups[def.key] = g;
   });
 
+  /* ---------- 4. 今日警情 / 预警信息 事件数据（原型演示，固定种子生成） ---------- */
+  const ovRnd = mulberry32(20261216);
+  function ovShuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(ovRnd() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function ovHM(min) {
+    min = ((Math.round(min) % 1440) + 1440) % 1440;
+    const h = Math.floor(min / 60), m = min % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  function ovPad(n, w) { let s = String(n); while (s.length < w) s = '0' + s; return s; }
+
+  const OV_LOC = [
+    ['大学里东区社区', -25.5, -43.3], ['东方之珠社区', -17.7, -57.3], ['大学城居委会', -23.1, -22.5],
+    ['憩园社区', 20.8, 35.7], ['东区居委会', 23.0, -32.2], ['西区居委会', -61.8, -46.1],
+    ['桐柏村', -28.4, -5.8], ['堤口村', -11.0, -29.4], ['上庄头村', 6.7, -12.8], ['下庄头村', 19.4, -18.6],
+    ['小马房村', -58.7, -8.8], ['南营村', 88.0, 7.0], ['大官地村', 79.0, 58.0], ['梨园村', -33.2, 54.7],
+    ['西柏村', -80.7, 7.8], ['小长亭村', 16.0, 48.8],
+    ['祥云道与华祥路交口', 8, -52], ['北环道与友谊路交口', -55, -18], ['金源道与四海路交口', 66, 29],
+    ['艺术大道与毕升路交口', -27, 46], ['新源道与和平路交口', -88, 68], ['润泽道与花园道交口', 30, 6],
+    ['凤鸣道与常甫路交口', -44, -64], ['东环路与明珠道交口', 84, -35], ['滨河路与文丰路交口', 50, 54],
+    ['新华路与金光道交口', -73, 20], ['开发区人民医院', 48, 42], ['开发区第一中学', -52, -66],
+    ['开发区实验小学', 18, -66], ['新世纪中学', 70, -58], ['东方大学城附属学校', -82, -52],
+    ['憩园小学', 62, 46], ['开发区管委会', -22, 74], ['政务服务中心', 22, 74],
+    ['东方之珠大酒店', -44, -50], ['云景国际酒店', 4, -58], ['东方大学城商业街', 12, -40],
+    ['廊坊孔雀城大学里北门', 2, -30], ['憩园小区', -78, 44]
+  ];
+  const OV_STATION_PREFIX = { PCS001: 'YP', PCS002: 'DQ', PCS003: 'XQ', PCS004: 'HQ', PCS005: 'SL' };
+  function ovNearestStation(x, z) {
+    let best = null, bd = 1e9;
+    DATA.policeStations.forEach(function (st) {
+      const d = (st.cx - x) * (st.cx - x) + (st.cz - z) * (st.cz - z);
+      if (d < bd) { bd = d; best = st; }
+    });
+    return best;
+  }
+  function ovMakeSteps(min, doneCount, defs) {
+    let t = min;
+    return defs.map(function (name, i) {
+      if (i < doneCount) {
+        if (i > 0) t += 1 + Math.floor(ovRnd() * 4);
+        return { n: name, t: ovHM(t), s: 'done' };
+      }
+      return { n: name, t: '', s: i === doneCount ? 'active' : 'todo' };
+    });
+  }
+
+  /* 今日警情（110 接处警口径）：128 起 = 已办结 96 + 处置中 14 + 待处置 18 */
+  const ALARM_DEFS = [
+    { type: '矛盾纠纷', count: 42, tpl: [
+      ['邻里噪音纠纷', '报警人称楼上住户夜间装修噪音扰民，双方沟通时发生争执，现场无人员受伤。'],
+      ['家庭矛盾调解', '夫妻因家庭琐事发生激烈争吵，家属报警请求民警到场调解。'],
+      ['物业纠纷', '业主与物业因停车收费问题发生争执，现场聚集十余人，秩序可控。'],
+      ['停车位占用纠纷', '报警人称私家车位被他人长期占用，联系车主无果后发生口角。'],
+      ['劳资薪酬纠纷', '多名工人因工资结算问题与施工方发生争执，暂无过激行为。'],
+      ['商铺租赁纠纷', '房东与租户因押金退还问题产生纠纷，双方各执一词。'],
+      ['装修扰民纠纷', '楼下住户反映楼上夜间施工噪音扰民，多次沟通未果。'],
+      ['婚恋纠纷', '报警人称与前男友因感情问题发生争执，请求民警到场处理。']
+    ] },
+    { type: '群众求助', count: 31, tpl: [
+      ['走失老人求助', '一名八旬老人在小区附近走失，家属请求民警协助查找。'],
+      ['醉酒人员救助', '一名男子醉酒后卧倒路边，群众报警请求救助。'],
+      ['车辆故障求助', '一辆私家车抛锚占道，车主请求协助疏导交通。'],
+      ['遗失物品求助', '群众报警称随身背包遗失，内有身份证件及少量现金。'],
+      ['儿童走失求助', '一名五岁儿童在商业街附近走失，家长请求紧急查找。'],
+      ['突发疾病求助', '一名老人突发不适倒地，已联系 120，请求民警到场协助。'],
+      ['群众被困求助', '一部电梯突发故障导致两人被困，需联系维保并安抚现场。']
+    ] },
+    { type: '治安警情', count: 24, tpl: [
+      ['酒后滋事', '一名男子酒后在某商铺门口大声喧哗并推搡店员，现场秩序受到干扰。'],
+      ['疑似盗窃', '报警人称电动车电瓶被盗，现场留有明显作案痕迹。'],
+      ['故意损毁财物', '一名男子与摊主发生口角后掀翻摊位物品，造成部分商品损坏。'],
+      ['寻衅滋事', '数名青年在夜市摊点附近追逐打闹，影响周边群众正常经营。'],
+      ['打架斗殴', '两名男子因琐事发生肢体冲突，现场人员已劝开，需民警到场处置。'],
+      ['涉赌线索举报', '群众举报某棋牌室深夜聚众赌博，请求民警到场核查。']
+    ] },
+    { type: '交通警情', count: 18, tpl: [
+      ['两车剐蹭事故', '两辆小型轿车在路口发生剐蹭，无人员受伤，车辆可自行移动。'],
+      ['路口车辆拥堵', '灯控路口车流积压，通行缓慢，需警力到场疏导。'],
+      ['电动车碰撞', '电动车与行人发生轻微碰撞，一名老人轻微擦伤。'],
+      ['车辆违停占道', '多辆私家车占用非机动车道停放，影响正常通行。'],
+      ['道路护栏损坏', '一段道路中央护栏被撞变形，存在交通安全隐患。']
+    ] },
+    { type: '其他', count: 13, tpl: [
+      ['噪音扰民投诉', '群众反映夜间广场舞音响音量过大，影响周边居民休息。'],
+      ['流浪犬只处置', '小区内出现流浪犬追逐行人，居民请求民警协助捕捉处置。'],
+      ['消防通道占用', '消防通道被私家车占用，存在安全隐患，请求核查处理。'],
+      ['可疑人员盘查', '群众反映小区内出现陌生人员逐户敲门，行为较为可疑。'],
+      ['高空抛物隐患', '群众反映楼上多次抛掷杂物，险些砸中过往行人。']
+    ] }
+  ];
+  const ALARM_STEPS = ['接警登记', '指令派发', '警力到场', '现场处置', '结果反馈'];
+  const ALARMS = [];
+  (function buildAlarms() {
+    const bag = [];
+    ALARM_DEFS.forEach(function (d) { for (let i = 0; i < d.count; i++) bag.push(d.type); });
+    ovShuffle(bag);
+    const stBag = [];
+    for (let i = 0; i < 96; i++) stBag.push('done');
+    for (let i = 0; i < 14; i++) stBag.push('doing');
+    for (let i = 0; i < 18; i++) stBag.push('todo');
+    ovShuffle(stBag);
+    const used = {}, usedLoc = {};
+    let curMin = 13 * 60 + 34;
+    for (let i = 0; i < bag.length; i++) {
+      const type = bag[i];
+      const def = ALARM_DEFS.filter(function (d) { return d.type === type; })[0];
+      const k = used[type] || 0; used[type] = k + 1;
+      const tpl = def.tpl[k % def.tpl.length];
+      let loc = null;
+      for (let tries = 0; tries < 8; tries++) {
+        const cand = OV_LOC[Math.floor(ovRnd() * OV_LOC.length)];
+        if (!usedLoc[cand[0]]) { loc = cand; break; }
+      }
+      if (!loc) loc = OV_LOC[Math.floor(ovRnd() * OV_LOC.length)];
+      usedLoc[loc[0]] = 1;
+      const status = stBag[i];
+      const min = Math.max(1, Math.round(curMin));
+      curMin -= 2 + ovRnd() * 8.4;
+      const st = ovNearestStation(loc[1], loc[2]);
+      const call = (OV_STATION_PREFIX[st.stationCode] || 'XJ') + '-' + ovPad(1 + Math.floor(ovRnd() * 4), 2);
+      const doneCount = status === 'done' ? 5 : (status === 'doing' ? 3 : 1);
+      ALARMS.push({
+        kind: 'alarm', id: 'JQ-20261216-' + ovPad(i + 1, 3), min: min, time: ovHM(min),
+        type: type, title: tpl[0], loc: loc[0], x: loc[1], z: loc[2],
+        status: status, statusLabel: status === 'done' ? '已办结' : (status === 'doing' ? '处置中' : '待处置'),
+        desc: tpl[1], unit: st.stationName + ' · ' + call + ' 巡逻组',
+        steps: ovMakeSteps(min, doneCount, ALARM_STEPS)
+      });
+    }
+  })();
+
+  /* 预警信息（系统预警中心产生）：17 条 = 已处置 12 + 处置中 2 + 待处置 3 */
+  const WARN_DEFS = [
+    { type: '重点人员预警', count: 6, tpl: [
+      ['重点人员进入重点区域', '人员布控 · 人脸卡口碰撞', '系统通过重点区域人脸卡口比对，发现列管重点人员进入开发区核心商圈，停留超过 30 分钟。'],
+      ['重点人员夜间异常外出', '人员布控 · 轨迹碰撞', '系统碰撞发现列管人员凌晨时段频繁出入出租房屋聚集区，轨迹异常，需核实动态。'],
+      ['重点人员与关联人员同框', '人员布控 · 同框关联分析', '系统识别列管人员与一名涉案关联人员在同一时段出现在同一监控点位，触发关联碰撞预警。'],
+      ['重点人员频繁更换住所', '人员布控 · 住宿登记碰撞', '系统比对旅馆业住宿登记数据，发现重点人员 3 日内更换 2 处住所，需核实实际居住情况。'],
+      ['重点人员异常消费行为', '人员布控 · 行为分析', '系统监测到重点人员短时间内多次大额消费，与日常行为模型不符，触发行为异常预警。'],
+      ['重点人员跨辖区活动', '人员布控 · 卡口轨迹碰撞', '系统发现重点人员跨辖区进入开发区，卡口轨迹连续命中 3 个点位，需属地核实。']
+    ] },
+    { type: '矛盾纠纷预警', count: 5, tpl: [
+      ['同一纠纷 7 日内重复报警 3 次', '重复报警关联研判', '系统关联 110 接处警数据，发现同一地址因邻里纠纷 7 日内重复报警 3 次，存在矛盾升级风险。'],
+      ['邻里纠纷升级风险', '矛盾纠纷风险模型', '系统研判该纠纷双方近期多次发生言语冲突，且涉及人员情绪激烈，存在升级为治安案件风险。'],
+      ['家庭矛盾反复报警', '重复报警关联研判', '系统关联发现同一家庭 72 小时内报警 2 次，涉及家庭暴力苗头，建议提前介入调解。'],
+      ['劳资纠纷群体性苗头', '矛盾纠纷风险模型', '系统监测到某工地多名工人集中反映欠薪问题，存在聚集讨薪苗头。'],
+      ['婚恋纠纷激化风险', '矛盾纠纷风险模型', '系统研判当事人近期多次报警并扬言过激行为，存在矛盾激化风险。']
+    ] },
+    { type: '异常聚集预警', count: 3, tpl: [
+      ['商圈人员异常聚集', '人员密度热力碰撞', '系统通过热力模型监测到核心商圈某区域人员密度连续 10 分钟超过阈值，疑似异常聚集。'],
+      ['学校周边人员聚集', '视频结构化识别', '系统识别学校周边出现 20 人以上非正常聚集，需核查是否存在纠纷或宣传活动。'],
+      ['夜市摊点人员聚集', '人员密度热力碰撞', '系统监测到夜市摊点区域人员密度异常升高，且持续超过预警阈值。']
+    ] },
+    { type: '其他预警', count: 3, tpl: [
+      ['出租房屋异常居住（群租）', '实有人口登记碰撞', '系统比对实有人口登记数据，发现某出租房屋实际居住人数远超登记人数，疑似群租。'],
+      ['重点区域消防通道占用', '消防隐患模型', '系统关联视频巡查与群众上报，发现某小区消防通道被车辆长期占用。'],
+      ['夜间可疑车辆频繁出入', '车辆卡口轨迹研判', '系统碰撞卡口数据，发现一辆外地牌照车辆夜间频繁出入多个居民小区，轨迹可疑。']
+    ] }
+  ];
+  const WARN_STEPS = ['预警产生', '签收研判', '指令下达', '现场核查', '反馈归档'];
+  const WARNS = [];
+  (function buildWarns() {
+    const bag = [];
+    WARN_DEFS.forEach(function (d) { for (let i = 0; i < d.count; i++) bag.push(d.type); });
+    ovShuffle(bag);
+    const stBag = [];
+    for (let i = 0; i < 12; i++) stBag.push('done');
+    for (let i = 0; i < 2; i++) stBag.push('doing');
+    for (let i = 0; i < 3; i++) stBag.push('todo');
+    ovShuffle(stBag);
+    const used = {};
+    let curMin = 13 * 60 + 29;
+    for (let i = 0; i < bag.length; i++) {
+      const type = bag[i];
+      const def = WARN_DEFS.filter(function (d) { return d.type === type; })[0];
+      const k = used[type] || 0; used[type] = k + 1;
+      const tpl = def.tpl[k % def.tpl.length];
+      const loc = OV_LOC[Math.floor(ovRnd() * OV_LOC.length)];
+      const status = stBag[i];
+      const min = Math.max(1, Math.round(curMin));
+      curMin -= 18 + ovRnd() * 42;
+      const st = ovNearestStation(loc[1], loc[2]);
+      const doneCount = status === 'done' ? 5 : (status === 'doing' ? 3 : 1);
+      WARNS.push({
+        kind: 'warn', id: 'YJ-20261216-' + ovPad(i + 1, 3), min: min, time: ovHM(min),
+        wtype: type, title: tpl[0], rule: tpl[1], loc: loc[0], x: loc[1], z: loc[2],
+        status: status, statusLabel: status === 'done' ? '已处置' : (status === 'doing' ? '处置中' : '待处置'),
+        desc: tpl[2], unit: st.stationName + ' · 社区民警',
+        steps: ovMakeSteps(min, doneCount, WARN_STEPS)
+      });
+    }
+  })();
+
+  /* 场景预警标记：仅展示待处置 / 处置中的 5 条预警 */
   const ovWarnGroup = new THREE.Group();
   ovWarnGroup.name = 'OV_WARN';
   rootL1.add(ovWarnGroup);
-  OV_WARN_POINTS.forEach(function (p) {
-    ovMarker(ovWarnGroup, p[0], p[1], p[2], {
+  WARNS.filter(function (w) { return w.status !== 'done'; }).forEach(function (w) {
+    ovMarker(ovWarnGroup, '预警 · ' + w.wtype.replace('预警', ''), w.x, w.z, {
       hex: 0xffb347, shape: 'diamond', text: '#ffd9a0', bg: 'rgba(46,24,6,0.9)', border: 'rgba(255,170,80,0.62)'
     }, false);
   });
 
-  /* ---------- 4. 左侧：今日警情 + 预警信息 ---------- */
+  const OV_EV_MAP = {};
+  ALARMS.concat(WARNS).forEach(function (ev) { OV_EV_MAP[ev.kind + ':' + ev.id] = ev; });
+
+  function ovStat(list) {
+    const s = { total: list.length, done: 0, doing: 0, todo: 0 };
+    list.forEach(function (e) {
+      if (e.status === 'done') s.done++;
+      else if (e.status === 'doing') s.doing++;
+      else s.todo++;
+    });
+    s.pending = s.doing + s.todo;
+    s.rate = s.total ? (s.done / s.total * 100) : 0;
+    return s;
+  }
+  const OV_AS = ovStat(ALARMS), OV_WS = ovStat(WARNS);
+
+  /* ---------- 5. 左列：今日态势（今日警情列表 + 预警信息列表） ---------- */
+  function ovEvRowHtml(ev) {
+    return '<div class="ov-ev" data-ovev="' + ev.kind + ':' + ev.id + '">' +
+      '<div class="l1"><span class="tm">' + ev.time + '</span>' +
+      '<span class="ttl">' + ev.title + '</span>' +
+      '<span class="st ' + ev.status + '">' + ev.statusLabel + '</span></div>' +
+      '<div class="l2"><span class="typ">' + (ev.kind === 'warn' ? ev.wtype : ev.type) + '</span>' +
+      '<span class="loc">' + ev.loc + '</span></div>' +
+    '</div>';
+  }
   const ovLeft = document.createElement('aside');
   ovLeft.id = 'ovLeft';
   ovLeft.innerHTML =
     '<div class="panel-hd"><span class="bar"></span><h2>今日态势</h2><span class="tag">总体态势</span></div>' +
     '<div class="ov-bd">' +
-      '<section class="ovs-card rose">' +
-        '<div class="ov-chd"><span class="t">今日警情</span><span class="tag rose">110 接处警</span></div>' +
-        '<div class="ov-numrow"><b data-ovnum="128">0</b><span class="u">起</span><span class="note">今日累计</span></div>' +
-        '<div class="ov-split">' +
-          '<div class="ov-kv done"><div class="k"><i style="background:#5fe0b8"></i>已处置</div><div class="v"><span data-ovnum="96">0</span><small>起</small></div></div>' +
-          '<div class="ov-kv todo"><div class="k"><i style="background:#ff8f9c"></i>待处置</div><div class="v"><span data-ovnum="32">0</span><small>起</small></div></div>' +
+      '<section class="ovs-card rose ov-listcard">' +
+        '<div class="ov-lhd">' +
+          '<div class="ov-lhd-top"><span class="t">今日警情</span><span class="ov-pill">110 接处警 · 点击定位</span></div>' +
+          '<div class="ov-lkpi">' +
+            '<div class="kpi"><b data-ovnum="' + OV_AS.total + '">' + OV_AS.total + '</b><span>总数</span></div>' +
+            '<div class="kpi done"><b data-ovnum="' + OV_AS.done + '">' + OV_AS.done + '</b><span>已处置</span></div>' +
+            '<div class="kpi todo"><b data-ovnum="' + OV_AS.pending + '">' + OV_AS.pending + '</b><span>未办结</span></div>' +
+          '</div>' +
+          '<div class="ov-prog"><i style="width:' + OV_AS.rate.toFixed(1) + '%"></i></div>' +
+          '<div class="ov-lsub"><span>处置率 ' + OV_AS.rate.toFixed(1) + '%</span><span>处置中 ' + OV_AS.doing + ' 起 · 待处置 ' + OV_AS.todo + ' 起</span></div>' +
         '</div>' +
-        '<div class="ov-prog"><i style="width:75%"></i></div>' +
-        '<div class="ov-subline"><span>处置率 75.0%</span><span>含处置中 14 起</span></div>' +
-        '<div class="ov-mini">警情类型</div>' +
-        '<div class="ov-rows">' +
-          '<div class="ov-row"><span class="nm">矛盾纠纷</span><span class="bar"><i style="width:100%;background:linear-gradient(90deg,rgba(255,143,92,.45),#ff9a66)"></i></span><b>42</b></div>' +
-          '<div class="ov-row"><span class="nm">群众求助</span><span class="bar"><i style="width:74%;background:linear-gradient(90deg,rgba(56,225,255,.4),#38e1ff)"></i></span><b>31</b></div>' +
-          '<div class="ov-row"><span class="nm">治安警情</span><span class="bar"><i style="width:57%;background:linear-gradient(90deg,rgba(255,107,129,.4),#ff7f93)"></i></span><b>24</b></div>' +
-          '<div class="ov-row"><span class="nm">交通警情</span><span class="bar"><i style="width:43%;background:linear-gradient(90deg,rgba(95,224,184,.4),#5fe0b8)"></i></span><b>18</b></div>' +
-          '<div class="ov-row"><span class="nm">其他</span><span class="bar"><i style="width:31%;background:linear-gradient(90deg,rgba(143,169,196,.35),#9db4cf)"></i></span><b>13</b></div>' +
-        '</div>' +
+        '<div class="ov-evlist" id="ovAlarmList">' + ALARMS.map(ovEvRowHtml).join('') + '</div>' +
       '</section>' +
-      '<section class="ovs-card amber">' +
-        '<div class="ov-chd"><span class="t">预警信息</span><span class="tag amber">预警中心</span></div>' +
-        '<div class="ov-numrow"><b data-ovnum="17">0</b><span class="u">条</span><span class="note">今日产生</span></div>' +
-        '<div class="ov-split">' +
-          '<div class="ov-kv done"><div class="k"><i style="background:#5fe0b8"></i>已处置</div><div class="v"><span data-ovnum="12">0</span><small>条</small></div></div>' +
-          '<div class="ov-kv todo"><div class="k"><i style="background:#ffb347"></i>待处置</div><div class="v"><span data-ovnum="5">0</span><small>条</small></div></div>' +
+      '<section class="ovs-card amber ov-listcard">' +
+        '<div class="ov-lhd">' +
+          '<div class="ov-lhd-top"><span class="t">预警信息</span><span class="ov-pill">预警中心 · 点击定位</span></div>' +
+          '<div class="ov-lkpi">' +
+            '<div class="kpi"><b data-ovnum="' + OV_WS.total + '">' + OV_WS.total + '</b><span>总数</span></div>' +
+            '<div class="kpi done"><b data-ovnum="' + OV_WS.done + '">' + OV_WS.done + '</b><span>已处置</span></div>' +
+            '<div class="kpi todo"><b data-ovnum="' + OV_WS.pending + '">' + OV_WS.pending + '</b><span>未办结</span></div>' +
+          '</div>' +
+          '<div class="ov-prog"><i style="width:' + OV_WS.rate.toFixed(1) + '%"></i></div>' +
+          '<div class="ov-lsub"><span>处置率 ' + OV_WS.rate.toFixed(1) + '%</span><span>处置中 ' + OV_WS.doing + ' 条 · 待处置 ' + OV_WS.todo + ' 条</span></div>' +
         '</div>' +
-        '<div class="ov-prog"><i style="width:70.6%"></i></div>' +
-        '<div class="ov-subline"><span>处置率 70.6%</span><span>研判 · 自动碰撞</span></div>' +
-        '<div class="ov-mini">预警类型</div>' +
-        '<div class="ov-rows">' +
-          '<div class="ov-row"><span class="nm">重点人员预警</span><span class="bar"><i style="width:100%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>6</b></div>' +
-          '<div class="ov-row"><span class="nm">矛盾纠纷预警</span><span class="bar"><i style="width:83%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>5</b></div>' +
-          '<div class="ov-row"><span class="nm">异常聚集预警</span><span class="bar"><i style="width:50%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>3</b></div>' +
-          '<div class="ov-row"><span class="nm">其他预警</span><span class="bar"><i style="width:50%;background:linear-gradient(90deg,rgba(255,179,71,.4),#ffb347)"></i></span><b>3</b></div>' +
-        '</div>' +
+        '<div class="ov-evlist" id="ovWarnList">' + WARNS.map(ovEvRowHtml).join('') + '</div>' +
       '</section>' +
-      '<div class="ov-foot"><b>口径说明</b><br>今日警情＝110 接处警推送；预警信息＝预警中心分析研判与自动碰撞产生。<br>原型演示数据，非真实统计。</div>' +
     '</div>';
   stageEl.insertBefore(ovLeft, document.getElementById('drawer'));
 
-  /* ---------- 5. 右侧：警力在岗总数 + 网格员总览 ---------- */
+  /* ---------- 6. 右列：警力在岗总数 + 网格员总览 ---------- */
   const ovRight = document.createElement('aside');
   ovRight.id = 'ovRight';
   ovRight.innerHTML =
@@ -7587,7 +7881,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     '</div>';
   stageEl.insertBefore(ovRight, document.getElementById('drawer'));
 
-  /* ---------- 6. 右下角常驻图层（场所 / 警力 / 警情 / 预警 / 视频） ---------- */
+  /* ---------- 7. 总体态势图层（顶栏「图层」按钮展开，右上角下拉） ---------- */
   const OV_PLACE_KEYS = OV_PLACE_DEFS.map(function (d) { return d.key; });
   const OV_STATE = {
     school: false, hospital: false, police: true, post: false, gov: false, hotel: false, grid: false,
@@ -7606,7 +7900,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   const ovDock = document.createElement('div');
   ovDock.id = 'ovLayerDock';
   ovDock.innerHTML =
-    '<div class="ovl-hd" id="ovlHd"><span class="bar"></span><h2>图层</h2><span class="sub">右下角常驻</span><span class="fold" id="ovlFold">收起 ▴</span></div>' +
+    '<div class="ovl-hd" id="ovlHd"><span class="bar"></span><h2>图层</h2><span class="sub">总体态势</span><span class="fold" id="ovlFold">关闭 ×</span></div>' +
     '<div class="ovl-bd">' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovg="place" style="margin-right:0"><span class="nm">场所</span><span class="cnt">7 类 · ' + OV_PLACE_TOTAL + ' 处</span></label>' +
       '<div class="ovl-kids">' + placeRowsHtml + '</div>' +
@@ -7659,14 +7953,174 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ovSyncLayerUI();
   });
 
-  const ovlHd = document.getElementById('ovlHd');
-  const ovlFold = document.getElementById('ovlFold');
-  ovlHd.addEventListener('click', function () {
-    const collapsed = ovDock.classList.toggle('collapsed');
-    ovlFold.textContent = collapsed ? '展开 ▾' : '收起 ▴';
+  const btnOvLayer = document.getElementById('btnOvLayer');
+  function ovCloseDock() {
+    ovDock.classList.remove('open');
+    btnOvLayer.classList.remove('on');
+  }
+  btnOvLayer.addEventListener('click', function (e) {
+    e.stopPropagation();
+    const open = ovDock.classList.toggle('open');
+    btnOvLayer.classList.toggle('on', open);
+  });
+  document.getElementById('ovlHd').addEventListener('click', function () { ovCloseDock(); });
+  document.addEventListener('click', function (e) {
+    if (!ovDock.classList.contains('open')) return;
+    if (ovDock.contains(e.target) || e.target === btnOvLayer) return;
+    ovCloseDock();
   });
 
-  /* ---------- 7. 图例 ---------- */
+  /* ---------- 8. 地图定位 + 处理进度卡 ---------- */
+  const ovMapLayer = document.createElement('div');
+  ovMapLayer.id = 'ovMapLayer';
+  ovMapLayer.innerHTML = '<div id="ovEventCard"></div>';
+  stageEl.insertBefore(ovMapLayer, document.getElementById('drawer'));
+  const ovCard = document.getElementById('ovEventCard');
+
+  const ovFocusGroup = new THREE.Group();
+  ovFocusGroup.name = 'OV_FOCUS';
+  ovFocusGroup.visible = false;
+  rootL1.add(ovFocusGroup);
+
+  const ovFocusMat = new THREE.MeshBasicMaterial({ color: 0xff6b81, transparent: true, opacity: 0.95 });
+  const ovFocusSoft = new THREE.MeshBasicMaterial({ color: 0xff6b81, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+  const ovBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 15, 8, 1, true), ovFocusSoft);
+  ovBeam.position.y = 7.8;
+  ovFocusGroup.add(ovBeam);
+
+  const ovTop = new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), ovFocusMat);
+  ovTop.position.y = 15.6;
+  ovFocusGroup.add(ovTop);
+
+  const ovBaseRing = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.15, 40), ovFocusSoft);
+  ovBaseRing.rotation.x = -Math.PI / 2;
+  ovBaseRing.position.y = 0.08;
+  ovFocusGroup.add(ovBaseRing);
+
+  const ovPulse1 = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.65, 44), ovFocusSoft.clone());
+  ovPulse1.rotation.x = -Math.PI / 2;
+  ovPulse1.position.y = 0.06;
+  ovFocusGroup.add(ovPulse1);
+  const ovPulse2 = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.65, 44), ovFocusSoft.clone());
+  ovPulse2.rotation.x = -Math.PI / 2;
+  ovPulse2.position.y = 0.06;
+  ovFocusGroup.add(ovPulse2);
+
+  let ovSel = null;
+  let ovCardH = 280;
+
+  function ovSetFocusColor(kind) {
+    const c = kind === 'warn' ? 0xffb347 : 0xff6b81;
+    ovFocusMat.color.setHex(c);
+    ovFocusSoft.color.setHex(c);
+    ovPulse1.material.color.setHex(c);
+    ovPulse2.material.color.setHex(c);
+  }
+
+  function ovRenderCard(ev) {
+    const isWarn = ev.kind === 'warn';
+    const doneSteps = ev.steps.filter(function (s) { return s.s === 'done'; }).length;
+    const hasActive = ev.steps.some(function (s) { return s.s === 'active'; });
+    const pct = ev.status === 'done' ? 100 : Math.round(((doneSteps + (hasActive ? 0.5 : 0)) / ev.steps.length) * 100);
+    let stepsHtml = '';
+    ev.steps.forEach(function (st) {
+      stepsHtml += '<div class="ec-step ' + st.s + '">' +
+        '<span class="dt"></span><span class="nm">' + st.n + '</span>' +
+        '<span class="tm">' + (st.t || (st.s === 'active' ? '进行中' : '待办')) + '</span></div>';
+    });
+    const meta =
+      '<span><i>类型</i>' + (isWarn ? ev.wtype : ev.type) + '</span>' +
+      '<span><i>时间</i>今日 ' + ev.time + '</span>' +
+      '<span class="full"><i>地点</i>' + ev.loc + '</span>' +
+      (isWarn
+        ? '<span class="full"><i>预警来源</i>预警中心 · ' + ev.rule + '</span>' +
+          '<span class="full"><i>责任单位</i>' + ev.unit + '</span>'
+        : '<span class="full"><i>处置单位</i>' + ev.unit + '</span>');
+
+    ovCard.className = 'show ' + (isWarn ? 'k-warn' : 'k-alarm');
+    ovCard.innerHTML =
+      '<div class="ec-hd">' +
+        '<span class="ec-code">' + (isWarn ? '预警中心' : '110 接处警') + ' · ' + ev.id + '</span>' +
+        '<span class="ec-st ' + ev.status + '">' + ev.statusLabel + '</span>' +
+        '<span class="ec-x" id="ovCardClose" title="关闭">×</span>' +
+      '</div>' +
+      '<div class="ec-title">' + ev.title + '</div>' +
+      '<div class="ec-meta">' + meta + '</div>' +
+      '<div class="ec-desc">' + ev.desc + '</div>' +
+      '<div class="ec-phd"><span>处理进度 · ' + ev.statusLabel + '</span><b>' + doneSteps + '/' + ev.steps.length + ' 步</b></div>' +
+      '<div class="ec-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="ec-steps">' + stepsHtml + '</div>';
+    ovCardH = ovCard.offsetHeight || 300;
+    const closeBtn = document.getElementById('ovCardClose');
+    if (closeBtn) closeBtn.addEventListener('click', function (e) { e.stopPropagation(); ovClearSel(); });
+  }
+
+  function ovFocusEvent(ev) {
+    ovSel = ev;
+    ovFocusGroup.position.set(ev.x, 0, ev.z);
+    ovFocusGroup.visible = true;
+    ovSetFocusColor(ev.kind);
+    if (state.tour) stopTour();
+    if (state.level !== 1) goLevel(1, { force: true });
+    orbit.goal.theta = -0.42;
+    orbit.goal.tx = ev.x;
+    orbit.goal.tz = ev.z;
+    orbit.goal.ty = 2;
+    orbit.goal.radius = 152;
+    orbit.goal.phi = 0.84;
+    ovRenderCard(ev);
+    $$('#ovLeft .ov-ev').forEach(function (el) {
+      el.classList.toggle('on', el.getAttribute('data-ovev') === ev.kind + ':' + ev.id);
+    });
+    const row = ovLeft.querySelector('.ov-ev.on');
+    if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+    showToast((ev.kind === 'warn' ? '预警定位：' : '警情定位：') + ev.loc);
+  }
+
+  function ovClearSel() {
+    ovSel = null;
+    ovCard.classList.remove('show');
+    ovFocusGroup.visible = false;
+    $$('#ovLeft .ov-ev.on').forEach(function (el) { el.classList.remove('on'); });
+  }
+
+  ovLeft.addEventListener('click', function (e) {
+    const row = e.target.closest ? e.target.closest('.ov-ev') : null;
+    if (!row) return;
+    const ev = OV_EV_MAP[row.getAttribute('data-ovev')];
+    if (!ev) return;
+    if (ovSel && ovSel.kind === ev.kind && ovSel.id === ev.id) { ovClearSel(); return; }
+    ovFocusEvent(ev);
+  });
+
+  /* 定位卡片跟随 3D 锚点投影 + 聚焦标记脉冲 */
+  const _ovV = new THREE.Vector3();
+  function ovFollowTick(now) {
+    requestAnimationFrame(ovFollowTick);
+    if (!ovSel) return;
+    const ph = (now % 1800) / 1800;
+    const s1 = 1 + ph * 2.0;
+    ovPulse1.scale.set(s1, s1, 1);
+    ovPulse1.material.opacity = 0.6 * (1 - ph);
+    const ph2 = ((now + 900) % 1800) / 1800;
+    const s2 = 1 + ph2 * 2.0;
+    ovPulse2.scale.set(s2, s2, 1);
+    ovPulse2.material.opacity = 0.6 * (1 - ph2);
+    ovTop.rotation.y = now * 0.0016;
+
+    if (!ovCard.classList.contains('show')) return;
+    _ovV.set(ovSel.x, 8, ovSel.z).project(camera);
+    const px = (_ovV.x * 0.5 + 0.5) * 1920;
+    const py = (-_ovV.y * 0.5 + 0.5) * 1080;
+    let left = px + 36;
+    if (left + 300 > 1632) left = px - 36 - 300;
+    left = clamp(left, 290, 1632 - 300);
+    const top = clamp(py - 110, 88, 976 - ovCardH);
+    ovCard.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+  }
+
+  /* ---------- 9. 图例 ---------- */
   function ovLg(color, text, round) {
     return '<span class="lg"><em class="' + (round ? 'rnd' : '') + '" style="background:' + color + ';box-shadow:0 0 8px ' + color + '"></em>' + text + '</span>';
   }
@@ -7675,7 +8129,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
            ovLg('#ffb347', '预警', true) + ovLg('#7fe6ff', '视频', true);
   }
 
-  /* ---------- 8. 数字滚动 ---------- */
+  /* ---------- 10. 数字滚动 ---------- */
   let ovRollRaf = 0;
   function ovRollNums() {
     cancelAnimationFrame(ovRollRaf);
@@ -7694,7 +8148,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ovRollRaf = requestAnimationFrame(step);
   }
 
-  /* ---------- 9. 模式切换 ---------- */
+  /* ---------- 11. 模式切换 ---------- */
   function ovSetMode(mode, initial) {
     ovMode = mode;
     const isOv = mode === 'overview';
@@ -7702,6 +8156,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     document.querySelectorAll('#modeSwitch .mode-btn').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-mode') === mode);
     });
+    ovCloseDock();
 
     if (isOv) {
       const lp = document.getElementById('layerPanel');
@@ -7720,6 +8175,13 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       ovSyncLayerUI();
       ovRollNums();
     } else {
+      ovClearSel();
+      if (!initial) {
+        if (state.tour) stopTour();
+        if (state.level !== 1) goLevel(1, { force: true });
+        resetOrbitImmediate(1);
+        applyOrbitToCamera();
+      }
       brandSub.textContent = '派出所数据汇聚对比';
       ovPlaceRoot.visible = false;
       ovWarnGroup.visible = false;
@@ -7743,7 +8205,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ovSetMode(m, false);
   });
 
-  /* ---------- 10. 隐藏图层不再响应拾取（原 pickAt 不检查可见性） ---------- */
+  /* ---------- 12. 隐藏图层不再响应拾取（原 pickAt 不检查可见性） ---------- */
   function ovVisChain(o) {
     let n = o;
     while (n) { if (n.visible === false) return false; n = n.parent; }
@@ -7756,8 +8218,9 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     return hit;
   };
 
-  /* ---------- 11. 默认进入总体态势 ---------- */
+  /* ---------- 13. 启动：默认进入总体态势 ---------- */
   ovSetMode('overview', true);
+  requestAnimationFrame(ovFollowTick);
 })();
 
 })();
