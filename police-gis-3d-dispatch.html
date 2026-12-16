@@ -1581,6 +1581,7 @@ DATA.alarms = [];
 /* ---------- 图层字典 ---------- */
 DATA.layers = [
   { layerCode: 'L1_ROAD', layerName: '基础地理与路网', level: 1, source: 'GIS 一张图', refresh: '静态', group: 'L1' },
+  { layerCode: 'L1_BOUNDARY', layerName: '开发区真实边界', level: 1, source: '自然资源部四至公告', refresh: '静态', group: 'L1' },
   { layerCode: 'L1_COMMUNITY', layerName: '社区与村街板块', level: 1, source: 'GIS 一张图', refresh: '静态', group: 'L1' },
   { layerCode: 'L1_STATION', layerName: '派出所辖区', level: 1, source: 'GIS 一张图', refresh: '静态', group: 'L1' },
   { layerCode: 'L1_DEVICE', layerName: '监控与卡口', level: 1, source: 'GIS 一张图', refresh: '1 分钟', group: 'L1' },
@@ -2014,60 +2015,51 @@ outerLoader.load(OUTER_TEX,function(tex){
   window.__outerMapReady=true;
 });
 
-/* v12 外围地名注记：片区 / 村落 / 道路（取自高德真实底图，按经纬度映射落位）
-   与外围二维底图共用同一套坐标映射，仅落在外围区域，中心3D板块不受影响 */
+/* v13 外围地名注记：廊坊本地村落(青牌) / 道路(橙牌)（取自高德真实底图，按经纬度映射落位）
+   与外围二维底图共用同一套坐标映射，仅落在外围区域，中心3D板块不受影响
+   已按要求移除 v12 的片区暖金标签及其半透明圆盘/圆环 */
 (function addOuterPlaceLabels(){
-  const P = [
-    { n:'于家务片区',   x:-258.1, z:-271.1, t:'Z' },
-    { n:'采育片区',     x:-236.9, z: -94.8, t:'Z' },
-    { n:'廊坊主城区',   x:-160.8, z: 133.3, t:'Z' },
-    { n:'永清片区',     x:-337.7, z:  31.6, t:'Z' },
-    { n:'西马场村',     x:-244.8, z:-250.8, t:'C' },
-    { n:'神仙村',       x:-308.5, z:-220.0, t:'C' },
-    { n:'大营村',       x:-322.2, z: -99.7, t:'C' },
-    { n:'大马坊村',     x:-297.4, z:  27.0, t:'C' },
-    { n:'北甸村',       x:-308.5, z:  69.7, t:'C' },
-    { n:'西马村',       x:-319.6, z: 160.0, t:'C' },
-    { n:'大北村',       x:-320.0, z: 219.1, t:'C' },
-    { n:'G230 通武线', x:-220.1, z:-248.5, t:'R' },
-    { n:'G95 首都环线', x:-214.8, z:-134.5, t:'R' },
-    { n:'G2 京沪高速', x:-302.3, z:-197.3, t:'R' },
-    { n:'S272',         x:-253.2, z:  24.0, t:'R' },
-    { n:'G105 京澳线', x:-159.5, z: 144.3, t:'R' },
-    { n:'S273',         x:-284.6, z: 240.2, t:'R' },
-    { n:'京沪高铁',     x:-320.0, z:  17.6, t:'R' }
+  const VILLAGES = [
+    { n:'堤上营村', x:-176.2, z:-20.4 },
+    { n:'万桐园',   x:-170.7, z:-61.6 },
+    { n:'大屯村',   x:-203.8, z: 46.1 },
+    { n:'骆庄村',   x:-253.3, z: 93.6 },
+    { n:'大马坊村', x:-346.9, z: 27.1 },
+    { n:'北甸村',   x:-374.4, z: 71.4 },
+    { n:'麦洼村',   x:-137.7, z:118.9 },
+    { n:'西张务村', x:-203.8, z:207.6 },
+    { n:'田家务村', x: -77.2, z:232.9 },
+    { n:'东辛村',   x: -16.6, z:226.6 },
+    { n:'白家务村', x:-132.2, z:182.3 },
+    { n:'大王务村', x: -82.7, z:194.9 },
+    { n:'小五龙堂', x:  60.4, z:239.3 }
+  ];
+  const ROADS = [
+    { n:'G104 采廊路', x:-242.3, z: -52.1 },
+    { n:'G105 京澳线', x:-159.7, z:144.3 },
+    { n:'S272',        x:-148.7, z: 90.4 },
+    { n:'S273',        x:-269.8, z:207.6 },
+    { n:'北环道',      x:-269.8, z: 23.9 },
+    { n:'艺术大道',    x: -22.1, z: 90.4 },
+    { n:'金光道',      x:-104.7, z:160.1 },
+    { n:'新源道',      x: -38.6, z:201.3 },
+    { n:'凤河',        x:-324.9, z:-14.1 },
+    { n:'龙河',        x:-104.7, z:255.1 },
+    { n:'京沪高铁',    x:-379.9, z: 33.4 },
+    { n:'G2 京沪高速', x:-269.8, z:-77.4 }
   ];
   const grp = new THREE.Group();
   grp.name = 'outerPlaceLabels';
-  P.forEach(function(p){
-    let sp;
-    if (p.t === 'Z') {
-      // 片区柔光范围：淡色圆盘 + 细描边，贴合二维底图
-      const disc = new THREE.Mesh(
-        new THREE.CircleGeometry(34, 48),
-        new THREE.MeshBasicMaterial({ color:0xffa64d, transparent:true, opacity:0.055, depthWrite:false, fog:false })
-      );
-      disc.rotation.x = -Math.PI/2;
-      disc.position.set(p.x, -1.16, p.z);
-      disc.renderOrder = -9.2;
-      grp.add(disc);
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(33, 34, 48),
-        new THREE.MeshBasicMaterial({ color:0xffa64d, transparent:true, opacity:0.28, side:THREE.DoubleSide, depthWrite:false, fog:false })
-      );
-      ring.rotation.x = -Math.PI/2;
-      ring.position.set(p.x, -1.15, p.z);
-      ring.renderOrder = -9.1;
-      grp.add(ring);
-      sp = makeLabel(p.n, { fontSize:38, color:'#ffe6bf', bg:'rgba(70,38,12,0.88)', border:'rgba(255,170,70,0.78)', height:9.5, weight:700 });
-      sp.position.set(p.x, 0.9, p.z);
-    } else if (p.t === 'C') {
-      sp = makeLabel(p.n, { fontSize:26, color:'#c8ecff', bg:'rgba(6,28,48,0.82)', border:'rgba(86,180,228,0.5)', height:6, weight:500 });
-      sp.position.set(p.x, 0.45, p.z);
-    } else {
-      sp = makeLabel(p.n, { fontSize:24, color:'#ffd9a0', chip:true, height:5.2, weight:600 });
-      sp.position.set(p.x, 0.3, p.z);
-    }
+  VILLAGES.forEach(function(p){
+    const sp = makeLabel(p.n, { fontSize:25, color:'#c8ecff', bg:'rgba(6,28,48,0.82)', border:'rgba(86,180,228,0.5)', height:5.6, weight:500 });
+    sp.position.set(p.x, 0.45, p.z);
+    sp.name = p.n;
+    sp.userData.baseScale = sp.scale.clone();
+    grp.add(sp);
+  });
+  ROADS.forEach(function(p){
+    const sp = makeLabel(p.n, { fontSize:23, color:'#ffd9a0', chip:true, height:4.8, weight:600 });
+    sp.position.set(p.x, 0.3, p.z);
     sp.name = p.n;
     sp.userData.baseScale = sp.scale.clone();
     grp.add(sp);
@@ -2330,6 +2322,69 @@ function buildRoads() {
 
   rootL1.add(g);
   L1.roads = regLayer('L1_ROAD', g);
+  return g;
+}
+
+/* 10.45 廊坊经济技术开发区真实行政边界（v13）
+   依据自然资源部《中国开发区四至范围公告目录》四至描述：
+     东至京津塘高速公路、南至大长亭村南新源道一线、西至桐柏村东九干渠、北至下庄头村南（云鹏道北侧500KV高压线）
+   边界锚点经真实经纬度、用与底图一致的线性映射换算到 v0 场景坐标（见 .workbuddy/tmp 计算脚本） */
+function buildDevZoneBoundary() {
+  const g = new THREE.Group();
+  g.name = 'devZoneBoundary';
+  /* 顺时针自西北：真实经纬度 -> 场景坐标 */
+  const poly = [
+    [-45.8, -29.9], [-2.0, -41.5], [41.7, -37.6], [82.9, -8.8], [101.0, 25.8],
+    [54.6, 60.4], [-2.0, 66.2], [-45.8, 54.7], [-71.6, 20.1], [-61.3, -12.6]
+  ];
+  DATA.devZonePoly = poly;
+
+  /* 半透明填充面 */
+  const shape = polygonToShape(poly);
+  const geo = new THREE.ShapeGeometry(shape);
+  geo.rotateX(-Math.PI / 2);
+  const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    color: 0x1fd6c8, transparent: true, opacity: 0.14, side: THREE.DoubleSide,
+    depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending
+  }));
+  fill.position.y = 1.62;
+  fill.renderOrder = 3.5;
+  g.add(fill);
+
+  /* 发光边界线（闭合） */
+  const ring = [];
+  poly.forEach(function (p) { ring.push(new THREE.Vector3(p[0], 1.72, p[1])); });
+  ring.push(new THREE.Vector3(poly[0][0], 1.72, poly[0][1]));
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(ring);
+  const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({
+    color: 0x35f0d8, transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false
+  }));
+  line.renderOrder = 5;
+  g.add(line);
+
+  /* 角点脉冲光点 */
+  poly.forEach(function (p) {
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x7dffe8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })
+    );
+    dot.position.set(p[0], 1.8, p[1]);
+    dot.renderOrder = 6;
+    g.add(dot);
+  });
+
+  /* 名称牌：置于北界外沿 */
+  const nameLabel = makeLabel('廊坊经济技术开发区 · 真实四至边界', {
+    height: 4.6, fontSize: 30, color: '#c8fff4', weight: 700,
+    bg: 'rgba(6,48,46,0.86)', border: 'rgba(60,230,205,0.75)', padX: 18, padY: 9
+  });
+  nameLabel.position.set(0, 8.5, -49);
+  nameLabel.name = 'devZoneBoundaryLabel';
+  g.add(nameLabel);
+
+  L1.boundary = regLayer('L1_BOUNDARY', g);
+  rootL1.add(g);
   return g;
 }
 
@@ -4203,6 +4258,7 @@ function buildL1Buildings() {
 buildCommunities();
 buildL1Buildings();
 buildRoads();
+buildDevZoneBoundary();
 buildPoliceZones();
 buildPOI();
 /* L1 已下线图层：交通枢纽（L1_POI2）、案件热力（L1_HEAT）——不再构建，也不再出现在图层字典/图例中 */
