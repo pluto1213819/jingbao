@@ -8202,8 +8202,14 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   const OV_PLACE_KEYS = OV_PLACE_DEFS.map(function (d) { return d.key; });
   const OV_STATE = {
     school: false, hospital: false, police: false, post: false, gov: false, hotel: false, grid: false,
-    road: true, block: true, centerLabel: false, poiCheck: false, community: false, station: false,
+    road: true, block: true, centerLabel: false, poiCheck: false, community: true, station: true,
     force: false, alarm: false, warn: false, video: false, emergency: false
+  };
+  /* v25：总体态势与辖区管理共用同一套 L1 图层状态，社区板块、辖区面及密集楼群不再被总体态势单独关闭 */
+  const OV_L1_MAP = {
+    road: 'L1_ROAD', centerLabel: 'L1_CENTER_LABEL', poiCheck: 'L1_POI_CHECK',
+    community: 'L1_COMMUNITY', station: 'L1_STATION', police: 'L1_POI',
+    force: 'L1_FORCE', alarm: 'L1_ALARM', video: 'L1_DEVICE', emergency: 'L1_EMERGENCY'
   };
   const OV_PLACE_TOTAL = OV_PLACE_DEFS.reduce(function (a, d) { return a + d.count; }, 0);
 
@@ -8233,7 +8239,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="warn"><i class="sw" style="background:#ffb347"></i><span class="nm">预警</span><span class="cnt">研判碰撞</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="video"><i class="sw" style="background:#7fe6ff"></i><span class="nm">视频</span><span class="cnt">监控 · 卡口 · 摄像图标</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="emergency"><i class="sw" style="background:#ff4d6d"></i><span class="nm">紧急事件</span><span class="cnt">突发调度点</span></label>' +
-      '<div class="ovl-note">默认仅显示真实道路、外围重要区块与中心三维模型；场所默认隐藏但不删除，可按类型勾选。警车始终巡逻，警力开关仅控制警员图标。</div>' +
+      '<div class="ovl-note">总体态势与辖区管理共用 L1 中央地图及图层状态；学校、医院等场所默认隐藏，可按类型勾选。警车始终巡逻，警力开关仅控制警员图标。</div>' +
     '</div>';
   stageEl.appendChild(ovDock);
 
@@ -8250,11 +8256,11 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     if (ovMode !== 'overview') return;
     OV_PLACE_KEYS.forEach(function (k) { const g = ovPlaceGroups[k]; if (g) g.visible = !!OV_STATE[k]; });
     ovPlaceRoot.visible = true; ovWarnGroup.visible = !!OV_STATE.warn;
-    ovSetArr('L1_ROAD', OV_STATE.road); ovSetArr('L1_FORCE', OV_STATE.force);
-    ovSetArr('L1_ALARM', OV_STATE.alarm); ovSetArr('L1_DEVICE', OV_STATE.video);
-    ovSetArr('L1_POI', OV_STATE.police); ovSetArr('L1_CENTER_LABEL', OV_STATE.centerLabel);
-    ovSetArr('L1_POI_CHECK', OV_STATE.poiCheck); ovSetArr('L1_COMMUNITY', OV_STATE.community);
-    ovSetArr('L1_STATION', OV_STATE.station); ovSetArr('L1_EMERGENCY', OV_STATE.emergency);
+    Object.keys(OV_L1_MAP).forEach(function (k) {
+      const code = OV_L1_MAP[k];
+      layerSwitchOn[code] = !!OV_STATE[k];
+      ovSetArr(code, OV_STATE[k]);
+    });
     ovSetArr('L1_BOUNDARY', true);
     if (window.__outerLabelGroup) window.__outerLabelGroup.children.forEach(function (o) {
       o.visible = o.userData.labelType === 'road' ? !!OV_STATE.road : !!OV_STATE.block;
@@ -8495,6 +8501,8 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       const lp = document.getElementById('layerPanel');
       if (lp) lp.classList.remove('show');
       if (!initial) {
+        /* 辖区管理里调整过的 L1 图层，回到总体态势后继续保持一致 */
+        Object.keys(OV_L1_MAP).forEach(function (k) { OV_STATE[k] = isLayerSwitchOn(OV_L1_MAP[k]); });
         if (state.tour) stopTour();
         if (state.level !== 1) goLevel(1, { force: true });
         elDrawer.classList.remove('show'); hideTooltip();
