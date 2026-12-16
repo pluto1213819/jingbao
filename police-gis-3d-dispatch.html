@@ -791,7 +791,7 @@
   overflow:hidden;}
 #ovLeft{left:16px;top:84px;width:350px;height:900px;}
 #ovRight{right:16px;top:84px;width:316px;height:900px;}
-#ovLayerDock{right:16px;top:84px;width:316px;max-height:660px;z-index:46;
+#ovLayerDock{right:16px;top:84px;width:350px;max-height:700px;z-index:46;
   background:linear-gradient(180deg, rgba(11,28,54,.985) 0%, rgba(7,18,38,.985) 100%);}
 #stage.ov-on #ovLeft,#stage.ov-on #ovRight{display:flex;}
 #stage.ov-on #ovLayerDock.open{display:flex;}
@@ -967,20 +967,20 @@
 .ec-step .tm{font-family:var(--font-num);font-size:11px;color:#8fb2d4;}
 
 /* ---- 右上角展开图层（总体态势） ---- */
-#ovLayerDock .ovl-hd{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 13px;cursor:pointer;user-select:none;
+#ovLayerDock .ovl-hd{flex:none;height:50px;display:flex;align-items:center;gap:8px;padding:0 13px;cursor:pointer;user-select:none;
   border-bottom:1px solid rgba(74,180,255,.14);
   background:linear-gradient(180deg, rgba(20,60,110,.55), rgba(10,30,60,.18));}
 #ovLayerDock .ovl-hd .bar{width:3px;height:16px;border-radius:2px;background:linear-gradient(180deg,#5fe6ff,#2f7bff);box-shadow:0 0 10px #38e1ff;}
-#ovLayerDock .ovl-hd h2{margin:0;font-size:16px;font-weight:700;letter-spacing:2px;color:#cfeaff;}
-#ovLayerDock .ovl-hd .sub{font-size:10.5px;color:#7fa3c9;letter-spacing:1px;}
-#ovLayerDock .ovl-hd .fold{margin-left:auto;font-size:11px;color:#8fc0e6;letter-spacing:1px;padding:2px 7px;border-radius:4px;border:1px solid rgba(74,180,255,.22);}
+#ovLayerDock .ovl-hd h2{margin:0;font-size:18px;font-weight:700;letter-spacing:2px;color:#cfeaff;}
+#ovLayerDock .ovl-hd .sub{font-size:11.5px;color:#7fa3c9;letter-spacing:1px;}
+#ovLayerDock .ovl-hd .fold{margin-left:auto;font-size:12px;color:#8fc0e6;letter-spacing:1px;padding:2px 7px;border-radius:4px;border:1px solid rgba(74,180,255,.22);}
 #ovLayerDock .ovl-hd:hover .fold{background:rgba(56,225,255,.12);color:#eaf7ff;}
 .ovl-bd{padding:8px 12px 10px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;}
 .ovl-bd::-webkit-scrollbar{width:5px;}
 .ovl-bd::-webkit-scrollbar-thumb{background:rgba(74,180,255,.28);border-radius:3px;}
-.ovl-row{display:flex;align-items:center;gap:8px;padding:5px 5px;border-radius:5px;font-size:13px;color:#d6ecff;cursor:pointer;line-height:1.2;}
+.ovl-row{display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:5px;font-size:14px;color:#d6ecff;cursor:pointer;line-height:1.2;}
 .ovl-row:hover{background:rgba(30,80,140,.26);}
-.ovl-row input{appearance:none;-webkit-appearance:none;flex:none;width:14px;height:14px;border-radius:3px;cursor:pointer;
+.ovl-row input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;border-radius:3px;cursor:pointer;
   border:1px solid rgba(74,180,255,.5);background:rgba(10,30,60,.85);position:relative;margin:0;}
 .ovl-row input:checked{background:#38e1ff;border-color:#38e1ff;box-shadow:0 0 8px rgba(56,225,255,.55);}
 .ovl-row input:checked::after{content:"";position:absolute;left:4px;top:1.5px;width:3px;height:6px;
@@ -989,11 +989,11 @@
 .ovl-row input:indeterminate::after{content:"";position:absolute;left:2.5px;top:5px;width:6px;height:2px;background:#04182c;border-radius:1px;}
 .ovl-row .sw{width:7px;height:7px;border-radius:2px;flex:none;}
 .ovl-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px;}
-.ovl-row .cnt{font-family:var(--font-num);font-size:11px;color:#7fa3c9;flex:none;}
-.ovl-row.grp{font-weight:700;color:#eaf7ff;font-size:13.5px;letter-spacing:1px;padding:5px 5px;}
+.ovl-row .cnt{font-family:var(--font-num);font-size:12px;color:#7fa3c9;flex:none;}
+.ovl-row.grp{font-weight:700;color:#eaf7ff;font-size:14.5px;letter-spacing:1px;padding:5px 5px;}
 .ovl-row.grp .cnt{font-family:var(--font-cn);font-weight:400;font-size:10.5px;}
 .ovl-kids{margin:0 0 2px 19px;border-left:1px dashed rgba(74,180,255,.20);padding-left:9px;}
-.ovl-kids .ovl-row{font-size:12.5px;color:#b9d6f0;padding:3.5px 5px;}
+.ovl-kids .ovl-row{font-size:13.5px;color:#b9d6f0;padding:5px 6px;}
 .ovl-kids .ovl-row .cnt{font-size:10.5px;}
 .ovl-note{margin-top:6px;padding:6px 9px;border-radius:5px;font-size:11px;line-height:1.55;color:#83a7c5;
   background:rgba(10,26,50,.5);border:1px dashed rgba(74,180,255,.16);}
@@ -3137,54 +3137,18 @@ function buildDevices() {
 /* 10.9 警情散点 */
 function buildAlarms() {
   const g = new THREE.Group();
-  const buckets = [[], [], []];
   const scattered = scatterInDevZone(DATA.alarms.length, 1234567, 8);
   L1.alarmPickables = [];
-  DATA.alarms.forEach(function (a, i) { a.x = scattered[i][0]; a.z = scattered[i][1];
-    const k = a.density < 0.38 ? 0 : (a.density < 0.7 ? 1 : 2);
-    buckets[k].push(a);
-  });
-  const sizes = [1.5, 2.5, 3.9];
-  const colors = [0xff8a5c, 0xff6b4a, 0xff4d3d];
   L1.alarmMats = [];
-
-  buckets.forEach(function (list, bi) {
-    if (!list.length) return;
-    const pos = new Float32Array(list.length * 3);
-    for (let i = 0; i < list.length; i++) {
-      pos[i * 3] = list[i].x;
-      pos[i * 3 + 1] = 2.3;
-      pos[i * 3 + 2] = list[i].z;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({
-      size: sizes[bi],
-      map: glowTex,
-      color: colors[bi],
-      transparent: true,
-      opacity: 0.85,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true
+  DATA.alarms.forEach(function (a, i) {
+    a.x = scattered[i][0]; a.z = scattered[i][1];
+    const label = makeLabel('警情', {
+      height: 3.4, fontSize: 20, color: '#ff8a96', weight: 600,
+      bg: 'rgba(46,10,22,0.88)', border: '#ff6b6b', padX: 10, padY: 6
     });
-    const pts = new THREE.Points(geo, mat);
-    pts.renderOrder = 6;
-    g.add(pts);
-    L1.alarmMats.push(mat);
-  });
-
-  const alarmCanvas = document.createElement('canvas'); alarmCanvas.width = 64; alarmCanvas.height = 64;
-  const ac = alarmCanvas.getContext('2d');
-  ac.beginPath(); ac.arc(32, 32, 25, 0, Math.PI * 2); ac.fillStyle = 'rgba(70,12,22,0.92)'; ac.fill();
-  ac.lineWidth = 4; ac.strokeStyle = '#ff6b6b'; ac.stroke();
-  ac.fillStyle = '#ff6b6b'; ac.font = 'bold 32px Microsoft YaHei'; ac.textAlign = 'center'; ac.textBaseline = 'middle'; ac.fillText('警', 32, 34);
-  const alarmTex = new THREE.CanvasTexture(alarmCanvas);
-  DATA.alarms.forEach(function (a) {
-    const hit = new THREE.Sprite(new THREE.SpriteMaterial({ map: alarmTex, transparent: true, depthTest: false, depthWrite: false }));
-    hit.position.set(a.x, 3.6, a.z); hit.scale.set(3.5, 3.5, 1); hit.renderOrder = 12;
-    hit.userData.kind = 'alarm'; hit.userData.pickable = true; hit.userData.ref = a;
-    g.add(hit); L1.alarmPickables.push(hit);
+    label.position.set(a.x, 4.0, a.z); label.renderOrder = 12;
+    label.userData.kind = 'alarm'; label.userData.pickable = true; label.userData.ref = a;
+    g.add(label); L1.alarmPickables.push(label);
   });
   rootL1.add(g);
   L1.alarms = regLayer('L1_ALARM', g);
@@ -7978,9 +7942,9 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     ALARM_DEFS.forEach(function (d) { for (let i = 0; i < d.count; i++) bag.push(d.type); });
     ovShuffle(bag);
     const stBag = [];
-    for (let i = 0; i < 96; i++) stBag.push('done');
-    for (let i = 0; i < 24; i++) stBag.push('doing');
-    for (let i = 0; i < 32; i++) stBag.push('todo');
+    for (let i = 0; i < 145; i++) stBag.push('done');
+    for (let i = 0; i < 3; i++) stBag.push('doing');
+    for (let i = 0; i < 4; i++) stBag.push('todo');
     ovShuffle(stBag);
     const used = {};
     const scattered = scatterInDevZone(bag.length, 20261216, 3.5);
@@ -8007,7 +7971,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     }
   })();
 
-  const mapAlarmEvents = ALARMS.filter(function (e) { return e.status !== 'done'; }).concat(ALARMS.filter(function (e) { return e.status === 'done'; }).slice(0, 12));
+  const mapAlarmEvents = ALARMS.filter(function (e) { return e.status !== 'done'; }).concat(ALARMS.filter(function (e) { return e.status === 'done'; }).slice(0, 61));
   DATA.alarms.forEach(function (a, i) {
     const ev = mapAlarmEvents[i], loc = ovLocationFor([a.x, a.z]);
     ev.x = a.x; ev.z = a.z; ev.loc = loc[0];
@@ -8091,10 +8055,13 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   rootL1.add(ovWarnGroup);
   L1.ovWarnPickables = [];
   pendingWarns.forEach(function (w) {
-    const node = ovMarker(ovWarnGroup, '预警 · ' + w.wtype.replace('预警', ''), w.x, w.z, {
-      hex: 0xffb347, shape: 'diamond', text: '#ffd9a0', bg: 'rgba(46,24,6,0.9)', border: 'rgba(255,170,80,0.62)'
-    }, false);
-    node.children.forEach(function (o) { if (o.isMesh || o.isSprite) { o.userData.kind = 'ovWarn'; o.userData.ref = w; o.userData.pickable = true; L1.ovWarnPickables.push(o); } });
+    const node = makeLabel('预警', {
+      height: 3.4, fontSize: 20, color: '#ffd166', weight: 600,
+      bg: 'rgba(46,32,6,0.88)', border: '#ffb347', padX: 10, padY: 6
+    });
+    node.position.set(w.x, 4.0, w.z); node.renderOrder = 12;
+    node.userData.kind = 'ovWarn'; node.userData.ref = w; node.userData.pickable = true;
+    ovWarnGroup.add(node); L1.ovWarnPickables.push(node);
   });
 
   const OV_EV_MAP = {};
@@ -8249,7 +8216,6 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="alarm"><i class="sw" style="background:#ff7a5c"></i><span class="nm">警情</span><span class="cnt">今日散点</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="warn"><i class="sw" style="background:#ffb347"></i><span class="nm">预警</span><span class="cnt">研判碰撞</span></label>' +
       '<label class="ovl-row grp"><input type="checkbox" data-ovl="video"><i class="sw" style="background:#7fe6ff"></i><span class="nm">视频</span><span class="cnt">监控 · 卡口 · 摄像图标</span></label>' +
-      '<div class="ovl-note">总体态势与辖区管理共用 L1 中央地图；重点场所按需显示，派出所、警务站、警情和预警默认开启。道路、区域、社区板块与紧急事件固定显示，避免重复标注。</div>' +
     '</div>';
   stageEl.appendChild(ovDock);
 
