@@ -2014,6 +2014,69 @@ outerLoader.load(OUTER_TEX,function(tex){
   window.__outerMapReady=true;
 });
 
+/* v12 外围地名注记：片区 / 村落 / 道路（取自高德真实底图，按经纬度映射落位）
+   与外围二维底图共用同一套坐标映射，仅落在外围区域，中心3D板块不受影响 */
+(function addOuterPlaceLabels(){
+  const P = [
+    { n:'于家务片区',   x:-258.1, z:-271.1, t:'Z' },
+    { n:'采育片区',     x:-236.9, z: -94.8, t:'Z' },
+    { n:'廊坊主城区',   x:-160.8, z: 133.3, t:'Z' },
+    { n:'永清片区',     x:-337.7, z:  31.6, t:'Z' },
+    { n:'西马场村',     x:-244.8, z:-250.8, t:'C' },
+    { n:'神仙村',       x:-308.5, z:-220.0, t:'C' },
+    { n:'大营村',       x:-322.2, z: -99.7, t:'C' },
+    { n:'大马坊村',     x:-297.4, z:  27.0, t:'C' },
+    { n:'北甸村',       x:-308.5, z:  69.7, t:'C' },
+    { n:'西马村',       x:-319.6, z: 160.0, t:'C' },
+    { n:'大北村',       x:-320.0, z: 219.1, t:'C' },
+    { n:'G230 通武线', x:-220.1, z:-248.5, t:'R' },
+    { n:'G95 首都环线', x:-214.8, z:-134.5, t:'R' },
+    { n:'G2 京沪高速', x:-302.3, z:-197.3, t:'R' },
+    { n:'S272',         x:-253.2, z:  24.0, t:'R' },
+    { n:'G105 京澳线', x:-159.5, z: 144.3, t:'R' },
+    { n:'S273',         x:-284.6, z: 240.2, t:'R' },
+    { n:'京沪高铁',     x:-320.0, z:  17.6, t:'R' }
+  ];
+  const grp = new THREE.Group();
+  grp.name = 'outerPlaceLabels';
+  P.forEach(function(p){
+    let sp;
+    if (p.t === 'Z') {
+      // 片区柔光范围：淡色圆盘 + 细描边，贴合二维底图
+      const disc = new THREE.Mesh(
+        new THREE.CircleGeometry(34, 48),
+        new THREE.MeshBasicMaterial({ color:0xffa64d, transparent:true, opacity:0.055, depthWrite:false, fog:false })
+      );
+      disc.rotation.x = -Math.PI/2;
+      disc.position.set(p.x, -1.16, p.z);
+      disc.renderOrder = -9.2;
+      grp.add(disc);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(33, 34, 48),
+        new THREE.MeshBasicMaterial({ color:0xffa64d, transparent:true, opacity:0.28, side:THREE.DoubleSide, depthWrite:false, fog:false })
+      );
+      ring.rotation.x = -Math.PI/2;
+      ring.position.set(p.x, -1.15, p.z);
+      ring.renderOrder = -9.1;
+      grp.add(ring);
+      sp = makeLabel(p.n, { fontSize:38, color:'#ffe6bf', bg:'rgba(70,38,12,0.88)', border:'rgba(255,170,70,0.78)', height:9.5, weight:700 });
+      sp.position.set(p.x, 0.9, p.z);
+    } else if (p.t === 'C') {
+      sp = makeLabel(p.n, { fontSize:26, color:'#c8ecff', bg:'rgba(6,28,48,0.82)', border:'rgba(86,180,228,0.5)', height:6, weight:500 });
+      sp.position.set(p.x, 0.45, p.z);
+    } else {
+      sp = makeLabel(p.n, { fontSize:24, color:'#ffd9a0', chip:true, height:5.2, weight:600 });
+      sp.position.set(p.x, 0.3, p.z);
+    }
+    sp.name = p.n;
+    sp.userData.baseScale = sp.scale.clone();
+    grp.add(sp);
+  });
+  scene.add(grp);
+  window.__outerLabelsReady = true;
+  window.__outerLabelGroup = grp;
+})();
+
 /* 中心辉光 */
 const glowTex = makeGlowTexture();
 const glowMat = new THREE.MeshBasicMaterial({
@@ -6761,6 +6824,19 @@ function animate() {
     const y = 2 + (Math.sin(tNow * 0.6) * 0.5 + 0.5) * 30;
     L2.scan.position.y = y;
     L2.scan.material.opacity = 0.06 + 0.08 * (1 - Math.abs(y - 16) / 16);
+  }
+
+  /* --- 外围地名注记：按相机距离等比缩放，拉远后仍可读 --- */
+  if (window.__outerLabelGroup && window.__outerLabelGroup.visible) {
+    const og = window.__outerLabelGroup;
+    for (let i = 0; i < og.children.length; i++) {
+      const lb = og.children[i];
+      if (!lb.isSprite || !lb.userData.baseScale) continue;
+      const bs = lb.userData.baseScale;
+      lb.getWorldPosition(_lblPos);
+      const k = clamp(camera.position.distanceTo(_lblPos) / 175, 0.6, 2.6);
+      lb.scale.set(bs.x * k, bs.y * k, 1);
+    }
   }
 
   /* --- L2 楼栋号牌：按相机距离等比缩放，远看清晰、近看不糊屏 --- */
