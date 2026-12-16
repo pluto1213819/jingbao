@@ -2001,6 +2001,33 @@ function makeGroundTexture() {
     g.beginPath(); g.arc(512, 512, 110 * i, 0, PI2); g.stroke();
   }
 
+  /* v17：辉光按真实开发区边界多边形裁剪（向外扩 5 单位 + 羽化），
+     修复矩形辉光越出多边形边界的问题——边界外完全透明，只留二维底图 */
+  (function clipGroundToZone() {
+    const POLY = [[-138, -70], [-58, -88], [22, -80], [95, -42], [120, 18], [95, 82], [12, 100], [-78, 92], [-145, 44]];
+    let cx0 = 0, cz0 = 0;
+    POLY.forEach(function (p) { cx0 += p[0]; cz0 += p[1]; });
+    cx0 /= POLY.length; cz0 /= POLY.length;
+    const mk = document.createElement('canvas');
+    mk.width = mk.height = 1024;
+    const mg = mk.getContext('2d');
+    try { mg.filter = 'blur(7px)'; } catch (e) { /* 旧浏览器退化为硬边 */ }
+    mg.fillStyle = '#fff';
+    mg.beginPath();
+    POLY.forEach(function (p, i) {
+      const dx = p[0] - cx0, dz = p[1] - cz0;
+      const len = Math.hypot(dx, dz) || 1;
+      const ex = p[0] + dx / len * 5, ez = p[1] + dz / len * 5;   /* 外扩 5 单位 */
+      const px = (ex + 340) / 680 * 1024, py = (ez + 260) / 520 * 1024;
+      i ? mg.lineTo(px, py) : mg.moveTo(px, py);
+    });
+    mg.closePath();
+    mg.fill();
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(mk, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+  })();
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -2332,6 +2359,52 @@ centerLoader.load(CENTER_TEX,function(tex){
   window.__outerLabelGroup = grp;
 })();
 
+/* v17 中心区真实地名/路名注记：读自高德 z16 真实瓦片，按统一映射落到场景坐标，
+   全部位于开发区边界多边形内，作为后续医院/学校/政府等 POI 落位的真实参照 */
+(function addCenterPlaceLabels(){
+  /* 次干路/水系路牌（真名，读自真实底图） */
+  const ROADS = [
+    { n:'白居易道',   x: -75.0, z: -59.0 },
+    { n:'李四光道',   x: -52.0, z: -51.5 },
+    { n:'凤河南道',   x: -30.0, z: -44.3 },
+    { n:'熬硝营路',   x: 45.0,  z: -62.0 },
+    { n:'S223',       x: 61.0,  z: -55.0 },
+    { n:'临沟屯路',   x: -70.0, z: -80.0 }
+  ];
+  /* 地名/区块（院校、水系、村居、园区） */
+  const PLACES = [
+    { n:'凤河',                 x: -46.0, z: -46.0 },
+    { n:'廊坊职业技术学院',     x: -47.0, z: -64.0 },
+    { n:'北大方正软件技术学院', x: -38.0, z: -57.0 },
+    { n:'廊坊卫生职业学院',     x: -58.0, z: -48.0 },
+    { n:'廊坊孔雀城大学里',     x: -46.0, z: -48.0 },
+    { n:'润泽国际信息港',       x: -66.0, z: -42.0 },
+    { n:'鸿坤理想城',           x: -76.0, z: -64.0 },
+    { n:'临沟屯村',             x: -48.0, z: -77.0 },
+    { n:'开发区第十一小学',     x: -72.0, z: -69.0 },
+    { n:'东方大学城',           x: -27.0, z: -55.0 }
+  ];
+  const grp = new THREE.Group();
+  grp.name = 'centerPlaceLabels';
+  ROADS.forEach(function(p){
+    const sp = makeLabel(p.n, { fontSize:22, color:'#ffd9a0', chip:true, height:4.6, weight:600 });
+    sp.position.set(p.x, 0.35, p.z);
+    sp.name = p.n;
+    sp.userData.baseScale = sp.scale.clone();
+    grp.add(sp);
+  });
+  PLACES.forEach(function(p){
+    const sp = makeLabel(p.n, { fontSize:24, color:'#c8ecff', bg:'rgba(6,28,48,0.82)', border:'rgba(86,180,228,0.5)', height:5.4, weight:500 });
+    sp.position.set(p.x, 0.5, p.z);
+    sp.name = p.n;
+    sp.userData.baseScale = sp.scale.clone();
+    grp.add(sp);
+  });
+  scene.add(grp);
+  window.__centerLabelsReady = true;
+  window.__centerLabelGroup = grp;
+})();
+
 /* 中心辉光（v15：矩形地台改为贴合真实开发区边界的多边形地台）
    顶点与 DEV_ZONE_POLY / 楼群裁剪 / 底图挖空共用同一份，保证蓝色底色严格等于多边形边界 */
 const glowTex = makeGlowTexture();
@@ -2367,13 +2440,8 @@ glowPlane.position.set(-6, -0.99, 4);
 glowPlane.renderOrder = -8.9;
 scene.add(glowPlane);
 
-/* 网格 */
-const grid = new THREE.GridHelper(520, 104, 0x2a6f9e, 0x143a58);
-grid.position.y = -1.1;
-grid.material.transparent = true;
-grid.material.opacity = 0.34;
-grid.material.depthWrite = false;
-scene.add(grid);
+/* v17：移除原 520 正方形 GridHelper——方形网格越出开发区多边形边界，
+   是「长方形底座」观感来源之一；中心科技网格感由多边形辉光 + 发光路网 + 真实底图承担 */
 
 /* =====================================================================
    10. L1 构建
@@ -2608,15 +2676,17 @@ function buildRoads() {
     g.add(cm);
   }
 
-  /* 主干道路名 */
+  /* 主干道路名（v17：位置对齐 v15 真实走向路网，标签落在对应道路上） */
   const labels = [
-    { n: '祥云道', x: -64, z: -52 },
-    { n: '北环道', x: 44, z: -18 },
-    { n: '友谊路', x: -56, z: 34 },
-    { n: '华祥路', x: 8, z: 40 },
-    { n: '和平路', x: -92, z: 30 },
-    { n: '金源道', x: -58, z: 30 },
-    { n: '四海路', x: 66, z: -50 }
+    { n: '祥云道', x: -60, z: -29 },
+    { n: '北环道', x: 2, z: 2 },
+    { n: '友谊路', x: -83, z: 20 },
+    { n: '华祥路', x: 69, z: 30 },
+    { n: '和平路', x: 28, z: -20 },
+    { n: '金源道', x: -60, z: 88 },
+    { n: '四海路', x: 40, z: -10 },
+    { n: '润泽道', x: -20, z: 40 },
+    { n: '艺术大道', x: -48, z: 2 }
   ];
   labels.forEach(function (l) {
     const lb = makeLabel(l.n, {
@@ -7205,6 +7275,19 @@ function animate() {
       const bs = lb.userData.baseScale;
       lb.getWorldPosition(_lblPos);
       const k = clamp(camera.position.distanceTo(_lblPos) / 175, 0.6, 2.6);
+      lb.scale.set(bs.x * k, bs.y * k, 1);
+    }
+  }
+
+  /* --- 中心区真实地名注记：同距离缩放，近看不糊屏、远看仍可读 --- */
+  if (window.__centerLabelGroup && window.__centerLabelGroup.visible) {
+    const cg = window.__centerLabelGroup;
+    for (let i = 0; i < cg.children.length; i++) {
+      const lb = cg.children[i];
+      if (!lb.isSprite || !lb.userData.baseScale) continue;
+      const bs = lb.userData.baseScale;
+      lb.getWorldPosition(_lblPos);
+      const k = clamp(camera.position.distanceTo(_lblPos) / 175, 0.5, 1.9);
       lb.scale.set(bs.x * k, bs.y * k, 1);
     }
   }
