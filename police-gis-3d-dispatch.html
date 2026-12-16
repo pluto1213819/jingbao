@@ -2215,8 +2215,11 @@ const layerGroups = {};
 const layerSwitchOn = {};
 function isLayerSwitchOn(code) {
   if (layerSwitchOn[code] === undefined) {
-    /* v21：L1 默认仅显示派出所与社区村街（含村落），其余图层默认关闭、可勾选开启 */
-    layerSwitchOn[code] = (code === 'L1_STATION' || code === 'L1_COMMUNITY');
+    /* v22 修正：默认关闭白名单只约束 L1 图层（派出所/社区村街开，其余关）；
+       L2/L3 图层不受影响，保持 v0 行为默认全开，否则下钻后楼栋/底板会被隐藏 */
+    layerSwitchOn[code] = code.indexOf('L1_') === 0
+      ? (code === 'L1_STATION' || code === 'L1_COMMUNITY')
+      : true;
   }
   return layerSwitchOn[code];
 }
@@ -7163,9 +7166,11 @@ function resetAll() {
   resetOrbitImmediate(1);
   renderRight(); renderCrumbs(); renderLegend(); renderRank(); updateEnterButton();
   DATA.layers.forEach(function (l) {
-    layerSwitchOn[l.layerCode] = true;
+    /* v22：复位保留用户图层勾选状态（L1 默认白名单），不再强制全开 */
+    const on = isLayerSwitchOn(l.layerCode);
+    layerSwitchOn[l.layerCode] = on;
     const arr = layerGroups[l.layerCode];
-    if (arr) arr.forEach(function (o) { o.visible = true; });
+    if (arr) arr.forEach(function (o) { o.visible = on; });
   });
   renderLayerPanel();
   showToast('已复位视角与层级');
