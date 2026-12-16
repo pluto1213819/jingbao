@@ -175,9 +175,11 @@
   #rightPanel{left:1646px;top:84px;width:258px;height:900px;}
 
   /* ============ ranking ============ */
-  .rank-list{display:flex;flex-direction:column;gap:7px;}
+  .rank-list{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;}
+  #leftPanel .panel-bd{display:flex;flex-direction:column;}
   .rank-row{
-    position:relative;padding:8px 9px;border-radius:7px;cursor:pointer;
+    position:relative;padding:8px 9px;border-radius:7px;cursor:pointer;flex:1;min-height:0;
+    display:flex;flex-direction:column;justify-content:center;
     background:rgba(14,40,76,.42);border:1px solid rgba(74,180,255,.12);
     transition:all .24s var(--ease);
   }
@@ -1051,10 +1053,6 @@
       </div>
       <div class="panel-bd">
         <div class="rank-list" id="rankList"></div>
-        <div class="rank-note">
-          <b>横向对比</b><br>
-          警情量、案件量、实有人口、设备在线率均为汇总统计值，随巡演刷新。
-        </div>
       </div>
     </aside>
 
@@ -3137,10 +3135,11 @@ function buildDevices() {
 /* 10.9 警情散点 */
 function buildAlarms() {
   const g = new THREE.Group();
-  const scattered = scatterInDevZone(DATA.alarms.length, 1234567, 8);
+  const mapAlarms = DATA.alarms.slice(0, 7);
+  const scattered = scatterInDevZone(mapAlarms.length, 1234567, 8);
   L1.alarmPickables = [];
   L1.alarmMats = [];
-  DATA.alarms.forEach(function (a, i) {
+  mapAlarms.forEach(function (a, i) {
     a.x = scattered[i][0]; a.z = scattered[i][1];
     const label = makeLabel('警情', {
       height: 3.4, fontSize: 20, color: '#ff8a96', weight: 600,
@@ -5139,10 +5138,6 @@ function renderRight() {
         '<button data-dispatch="' + i + '">调度</button>' +
       '</div>';
     });
-
-    html += '<div class="rank-note" style="margin-top:8px;">' +
-            '调度按钮为占位交互，不发起任何真实调度指令。' +
-            '</div>';
 
     elRightBody.innerHTML = html;
     rollNumbers(elRightBody);
@@ -7971,8 +7966,8 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     }
   })();
 
-  const mapAlarmEvents = ALARMS.filter(function (e) { return e.status !== 'done'; }).concat(ALARMS.filter(function (e) { return e.status === 'done'; }).slice(0, 61));
-  DATA.alarms.forEach(function (a, i) {
+  const mapAlarmEvents = ALARMS.filter(function (e) { return e.status !== 'done'; });
+  DATA.alarms.slice(0, mapAlarmEvents.length).forEach(function (a, i) {
     const ev = mapAlarmEvents[i], loc = ovLocationFor([a.x, a.z]);
     ev.x = a.x; ev.z = a.z; ev.loc = loc[0];
     const st = ovNearestStation(a.x, a.z), suffix = ev.unit.indexOf(' · ') >= 0 ? ev.unit.slice(ev.unit.indexOf(' · ')) : '';
