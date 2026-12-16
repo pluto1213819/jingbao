@@ -2211,7 +2211,7 @@ function isLayerSwitchOn(code) {
     /* v22 修正：默认关闭白名单只约束 L1 图层（派出所/社区村街开，其余关）；
        L2/L3 图层不受影响，保持 v0 行为默认全开，否则下钻后楼栋/底板会被隐藏 */
     layerSwitchOn[code] = code.indexOf('L1_') === 0
-      ? ['L1_ROAD', 'L1_BOUNDARY', 'L1_STATION', 'L1_COMMUNITY', 'L1_EMERGENCY'].indexOf(code) >= 0
+      ? ['L1_ROAD', 'L1_BOUNDARY', 'L1_COMMUNITY', 'L1_EMERGENCY'].indexOf(code) >= 0
       : true;
   }
   return layerSwitchOn[code];
@@ -2996,8 +2996,8 @@ function buildPOI() {
     node.add(ring);
 
     const lb = makeLabel(p.poiName, {
-      height: 3.4, fontSize: 20, color: '#d6f4ff', weight: 600,
-      bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)', padX: 10, padY: 6
+      height: 3.4, fontSize: 20, color: '#42c8ff', weight: 600,
+      bg: 'rgba(6,26,50,0.84)', border: '#42c8ff', padX: 10, padY: 6
     });
     lb.position.set(0, 13.2, 0);
     node.add(lb);
@@ -3073,8 +3073,8 @@ function buildDevices() {
   const n = DATA.devices.length;
   const pos = new Float32Array(n * 3);
   const col = new Float32Array(n * 3);
-  const cMon = new THREE.Color(0x7fe6ff);
-  const cGat = new THREE.Color(0xffc266);
+  const cMon = new THREE.Color(0x8fb8ff);
+  const cGat = new THREE.Color(0x8fb8ff);
 
   for (let i = 0; i < n; i++) {
     const d = DATA.devices[i];
@@ -3174,9 +3174,15 @@ function buildAlarms() {
     L1.alarmMats.push(mat);
   });
 
+  const alarmCanvas = document.createElement('canvas'); alarmCanvas.width = 64; alarmCanvas.height = 64;
+  const ac = alarmCanvas.getContext('2d');
+  ac.beginPath(); ac.arc(32, 32, 25, 0, Math.PI * 2); ac.fillStyle = 'rgba(70,12,22,0.92)'; ac.fill();
+  ac.lineWidth = 4; ac.strokeStyle = '#ff6b6b'; ac.stroke();
+  ac.fillStyle = '#ff6b6b'; ac.font = 'bold 32px Microsoft YaHei'; ac.textAlign = 'center'; ac.textBaseline = 'middle'; ac.fillText('警', 32, 34);
+  const alarmTex = new THREE.CanvasTexture(alarmCanvas);
   DATA.alarms.forEach(function (a) {
-    const hit = new THREE.Mesh(new THREE.CircleGeometry(4.2, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-    hit.rotation.x = -Math.PI / 2; hit.position.set(a.x, 2.4, a.z);
+    const hit = new THREE.Sprite(new THREE.SpriteMaterial({ map: alarmTex, transparent: true, depthTest: false, depthWrite: false }));
+    hit.position.set(a.x, 3.6, a.z); hit.scale.set(3.5, 3.5, 1); hit.renderOrder = 12;
     hit.userData.kind = 'alarm'; hit.userData.pickable = true; hit.userData.ref = a;
     g.add(hit); L1.alarmPickables.push(hit);
   });
@@ -3333,23 +3339,23 @@ function buildPoliceMarkers() {
     const node = new THREE.Group(); node.position.set(p[0], 2.2, p[1]);
     const ring = new THREE.Mesh(new THREE.RingGeometry(2.3, 2.8, 28), new THREE.MeshBasicMaterial({ color: 0x5fe0ff, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.userData.kind = 'officer'; ring.userData.ref = ref; node.add(ring); L1.officerPickables.push(ring);
-    const sp = makeLabel('警员', { height: 5.0, fontSize: 27, color: '#d8f8ff', bg: 'rgba(4,48,76,0.94)', border: 'rgba(95,224,255,0.8)', weight: 700 });
+    const sp = makeLabel('警员', { height: 3.4, fontSize: 20, color: '#5fe0b8', bg: 'rgba(6,26,50,0.84)', border: '#5fe0b8', weight: 600, padX: 10, padY: 6 });
     sp.position.y = 3.2; sp.userData.kind = 'officer'; sp.userData.ref = ref; sp.userData.pickable = true; node.add(sp); L1.officerPickables.push(sp);
     officerGroup.add(node);
   });
   rootL1.add(officerGroup); L1.officerGroup = regLayer('L1_FORCE', officerGroup);
   if (!document.getElementById('officerCard')) {
     const card = document.createElement('div'); card.id = 'officerCard'; card.className = 'officer-card';
-    card.innerHTML = '<div class="oc-hd"><span>警员信息</span><b>一期 · 演示数据</b><button id="officerCardClose">×</button></div><div id="officerCardBody"></div>';
+    card.innerHTML = '<div class="oc-hd"><span>警员信息</span><button id="officerCardClose">×</button></div><div id="officerCardBody"></div>';
     viewEl.appendChild(card);
-    const st = document.createElement('style'); st.textContent = '.officer-card{display:none;position:absolute;left:50%;top:76px;transform:translateX(-50%);width:320px;z-index:26;background:linear-gradient(145deg,rgba(8,35,62,.98),rgba(5,18,35,.98));border:1px solid rgba(95,224,255,.55);border-radius:10px;box-shadow:0 16px 50px rgba(0,0,0,.45);color:#d9f4ff;pointer-events:auto}.officer-card.show{display:block}.oc-hd{height:44px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid rgba(95,224,255,.18);font-size:16px;font-weight:700}.oc-hd b{margin-left:auto;font-size:10px;color:#7fb3dd;font-weight:400}.oc-hd button{margin-left:10px;border:0;background:transparent;color:#9fdcff;font-size:23px;cursor:pointer}#officerCardBody{padding:14px 16px}.oc-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(120,190,225,.13);font-size:13px}.oc-row span{color:#7fb3dd}.oc-row b{font-weight:600;color:#e5f8ff}.oc-name{font-size:23px;color:#5fe0ff;font-weight:700;margin-bottom:6px}.oc-id{font-size:12px;color:#9fb8d2;margin-bottom:8px}';
+    const st = document.createElement('style'); st.textContent = '.officer-card{display:none;position:absolute;left:50%;top:76px;transform:translateX(-50%);width:320px;z-index:26;background:linear-gradient(145deg,rgba(8,35,62,.98),rgba(5,18,35,.98));border:1px solid rgba(95,224,255,.55);border-radius:10px;box-shadow:0 16px 50px rgba(0,0,0,.45);color:#d9f4ff;pointer-events:auto}.officer-card.show{display:block}.oc-hd{height:44px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid rgba(95,224,255,.18);font-size:16px;font-weight:700}.oc-hd b{margin-left:auto;font-size:10px;color:#7fb3dd;font-weight:400}.oc-hd button{margin-left:10px;border:0;background:transparent;color:#9fdcff;font-size:23px;cursor:pointer}#officerCardBody{padding:14px 16px}.oc-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(120,190,225,.13);font-size:13px}.oc-row span{color:#7fb3dd}.oc-row b{font-weight:600;color:#e5f8ff}.oc-name{font-size:23px;color:#5fe0ff;font-weight:700;margin-bottom:6px}.oc-id{font-size:12px;color:#9fb8d2;margin-bottom:8px}.oc-video{margin-top:14px;padding-top:12px;border-top:1px solid rgba(95,224,255,.18)}.oc-video-hd{display:flex;justify-content:space-between;font-size:12px;color:#9fdcff;margin-bottom:8px}.oc-video svg{display:block;width:100%;height:126px;border-radius:7px;border:1px solid rgba(95,224,255,.2);background:#061425}';
     document.head.appendChild(st);
     document.getElementById('officerCardClose').onclick = function () { card.classList.remove('show'); };
   }
   window.openOfficerCard = function (r) {
     const card = document.getElementById('officerCard');
     document.getElementById('officerCardBody').innerHTML = '<div class="oc-name">' + r.name + '</div><div class="oc-id">警号 ' + r.policeId + '</div>' +
-      [['所属单位', r.station], ['当前状态', r.status], ['所在道路', r.road], ['联动频道', r.channel]].map(function (x) { return '<div class="oc-row"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+      [['所属单位', r.station], ['当前状态', r.status], ['所在道路', r.road], ['联动频道', r.channel]].map(function (x) { return '<div class="oc-row"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '<div class="oc-video"><div class="oc-video-hd"><span>5G执法记录仪 · 传回画面</span><span>待同步</span></div><svg viewBox="0 0 300 126" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5G执法记录仪传回画面待同步"><rect x="0" y="0" width="300" height="126" fill="#061425"/><g fill="none" stroke="#3f779b" stroke-width="2"><rect x="116" y="25" width="68" height="45" rx="7"/><circle cx="150" cy="47" r="12"/><path d="M184 39l20-10v36l-20-10M35 91h230"/></g><text x="150" y="108" text-anchor="middle" fill="#6e9ab8" font-size="13" font-family="Microsoft YaHei, sans-serif">待同步</text></svg></div>';
     card.classList.add('show');
   };
   return carGroup;
@@ -3367,7 +3373,7 @@ function buildDeviceCams() {
   for (let i = 0; i < count; i++) {
     const d = online[(i * step) % online.length];
     const isGate = d.deviceType === '卡口';
-    const color = isGate ? 0xffc266 : 0x7fe6ff;
+    const color = 0x8fb8ff;
 
     const node = new THREE.Group();
     node.position.set(d.x, 0, d.z);
@@ -7540,21 +7546,21 @@ window.addEventListener('beforeunload', function () {
 
 /* Incremental event workbench. All people, service points and messages are fictitious. */
 const V3_PEOPLE=[
- {id:'p1',name:'周明远',unit:'云景派出所',role:'责任民警',type:'公安组织',ready:true},
- {id:'p2',name:'林晓',unit:'云景派出所',role:'辅警',type:'公安组织',ready:true},
+ {id:'p1',name:'周明远',unit:'5G执法记录仪',role:'责任民警',type:'公安组织',distance:320,ready:true},
+ {id:'p2',name:'林晓',unit:'5G执法记录仪',role:'辅警',type:'公安组织',distance:680,ready:true},
  {id:'p3',name:'陈志安',unit:'云景物业',role:'保安班长',type:'社会协作',distance:420,ready:true},
  {id:'p4',name:'刘洋',unit:'云景物业',role:'保安员',type:'社会协作',distance:420,ready:true},
  {id:'p5',name:'吴敏',unit:'云景社区',role:'社区工作者',type:'社会协作',distance:860,ready:true},
- {id:'p6',name:'赵宁',unit:'云景社区',role:'社区联络员',type:'社会协作',distance:860,ready:true,unconfirmed:true},
+ {id:'p6',name:'赵宁',unit:'云景社区',role:'社区联络员',type:'社会协作',distance:980,ready:true,unconfirmed:true},
  {id:'p7',name:'郑凯',unit:'和悦物业',role:'保安员',type:'社会协作',distance:1350,ready:true},
- {id:'p8',name:'孙浩',unit:'和悦物业',role:'保安员',type:'社会协作',distance:1350,ready:false}
+ {id:'p8',name:'孙浩',unit:'和悦物业',role:'保安员',type:'社会协作',distance:1450,ready:false}
 ];
 const V3_FACILITIES=[
  {id:'f1',name:'云景社区健康服务中心',type:'医疗消防',distance:730,description:'公共医疗服务与急救联络',x:-31,z:-32},
  {id:'f2',name:'云景消防公共服务站',type:'医疗消防',distance:1170,description:'消防公共服务机构信息',x:-49,z:-30},
  {id:'f3',name:'云景广场服务中心',type:'公共服务',distance:580,description:'便民咨询、公共广播协作联络',x:-35,z:-39}
 ];
-const v3={title:'云景广场突发纠纷警保协同',address:'云景广场北侧公共区域',radius:1000,category:'全部',selected:new Set(),tab:'resources',step:1,active:null,records:[],serial:1,filter:'all',actor:null,draft:{title:'云景广场突发纠纷协助',requirement:'协助疏导围观群众，保持公共通道通畅，配合民警开展秩序引导。',safety:'按职责开展协作，发现异常及时报告现场负责人。',minutes:'10'},saved:null,notice:''};
+const v3={title:'云景广场突发纠纷警保协同',address:'云景广场北侧公共区域',radius:1500,category:'全部',selected:new Set(),tab:'resources',step:1,active:null,records:[],serial:1,filter:'all',actor:null,draft:{title:'云景广场突发纠纷协助',requirement:'协助疏导围观群众，保持公共通道通畅，配合民警开展秩序引导。',safety:'按职责开展协作，发现异常及时报告现场负责人。',minutes:'10'},saved:null,notice:''};
 try{const s=JSON.parse(localStorage.getItem('policeDispatchV4')||'null');if(s?.version===3&&Array.isArray(s.records)){v3.records=s.records;v3.active=s.active||null;v3.serial=s.serial||1;}}catch(e){}
 const v3Panel=document.createElement('section');v3Panel.id='dispatchWorkbench';v3Panel.hidden=true;document.getElementById('stage').appendChild(v3Panel);
 const v3Map=new THREE.Group();v3Map.name='EventSearchDemo';scene.add(v3Map);
@@ -7577,14 +7583,20 @@ function v3DrawRadius(){v3ClearMap();const r=v3.radius/100;const material=(opaci
 function v3SaveMap(){if(v3.saved)return;const visible=[];scene.traverse(o=>visible.push([o,o.visible]));v3.saved={state:{...state,tour:false},cur:{...orbit.cur},goal:{...orbit.goal},visible};stopTour();cancelTweens('camPlot');}
 function v3Close(restore=true){v3Panel.hidden=true;v3ClearMap();if(restore&&v3.saved){const s=v3.saved;v3.saved=null;Object.assign(state,s.state);goLevel(s.state.level,{force:true});Object.assign(state,s.state);s.visible.forEach(([o,b])=>o.visible=b);Object.assign(orbit.cur,s.cur);Object.assign(orbit.goal,s.goal);applyOrbitToCamera();renderRight();}}
 function v3Shell(tab,title,body,foot=''){v3.tab=tab;v3Panel.hidden=false;v3Panel.classList.toggle('wide',['current','history','feedback'].includes(tab));const nav=[['resources','资源检索'],['compose','新建调度'],['current','当前调度'],['history','调度记录']];v3Panel.innerHTML='<header class="v3-head"><div><b>'+title+'</b><small>警保协同 · 事件 '+v3Esc(v3.active?.id||'SJ-2026-011')+'</small></div>'+v3Btn('×','close','class="close" aria-label="关闭并恢复地图" title="关闭并恢复原视角"')+'</header><nav class="v3-nav">'+nav.map(([key,text])=>v3Btn(text,key,'class="'+(tab===key?'active':'')+'" aria-current="'+(tab===key?'page':'false')+'"')).join('')+'</nav><div class="v3-body">'+(v3.notice?'<div class="notice" role="status">'+v3Esc(v3.notice)+'</div>':'')+body+'</div><footer class="v3-foot">'+(foot||v3Btn('← 返回资源','resources')+v3Btn('事件详情','detail','class="primary"'))+'</footer>';v3.notice='';}
-function v3EventCard(){return '<section class="box"><div class="topline"><span class="eyebrow">PUBLIC SAFETY / 联动事件</span>'+v3Tag('突发纠纷协助','amber')+'</div><div class="event-title">'+v3.title+'</div><div class="event-address">⌖ '+v3.address+'</div><div class="muted">云景派出所 / 第二责任区</div></section>';}
-function v3Open(mode='resources'){v3SaveMap();closeEmergencyModal();if(state.level!==1)goLevel(1);if(L1.emergencyGroup)L1.emergencyGroup.visible=true;if(mode==='location'){v3DrawRadius();v3Shell('location','事件定位',v3EventCard()+'<section class="box"><h3>协作重点</h3><div class="summary-line"><span>公安</span><span>核实情况、依法处理纠纷</span></div><div class="summary-line"><span>物业</span><span>便民引导、维护公共通道</span></div><div class="summary-line"><span>社区</span><span>沟通联络、登记协作反馈</span></div></section><div class="muted">虚构事件演示，沿用原场景事件锚点。</div>',v3Btn('关闭并恢复地图','close')+v3Btn('搜索周边资源 →','resources','class="primary"'));}else if(mode==='records')v3Current();else v3Resources();}
+function v3EventCard(){return '<section class="box"><div class="topline"><span class="eyebrow">PUBLIC SAFETY / 联动事件</span>'+v3Tag('突发纠纷协助','amber')+'</div><div class="event-title">'+v3.title+'</div><div class="event-address">⌖ '+v3.address+'</div><div class="muted">警保联动 / 第二责任区</div></section>';}
+function v3Open(mode='resources'){v3SaveMap();closeEmergencyModal();if(state.level!==1)goLevel(1);if(L1.emergencyGroup)L1.emergencyGroup.visible=true;if(mode==='location'){v3DrawRadius();v3Shell('location','事件定位',v3EventCard()+'<section class="box"><h3>协作重点</h3><div class="summary-line"><span>公安</span><span>核实情况、依法处理纠纷</span></div><div class="summary-line"><span>物业</span><span>便民引导、维护公共通道</span></div><div class="summary-line"><span>社区</span><span>沟通联络、登记协作反馈</span></div></section><div class="muted">已关联当前事件位置。</div>',v3Btn('关闭并恢复地图','close')+v3Btn('搜索周边资源 →','resources','class="primary"'));}else if(mode==='records')v3Current();else v3Resources();}
 function v3Candidates(){return V3_PEOPLE.filter(p=>p.distance===undefined||p.distance<=v3.radius);}
-function v3Resources(){v3DrawRadius();const people=v3Candidates().filter(p=>v3.category==='全部'||v3.category===p.type);const fac=V3_FACILITIES.filter(p=>p.distance<=v3.radius&&(v3.category==='全部'||v3.category===p.type));let body=v3EventCard()+'<section class="box"><div class="topline"><h3>检索范围</h3><b style="color:#ff8fa2">'+(v3.radius/1000)+' km</b></div><div class="radius-presets">'+[500,1000,2000,3000,5000].map(n=>v3Btn(n<1000?'500m':n/1000+'km','radius','data-value="'+n+'" class="'+(v3.radius===n?'selected':'')+'"')).join('')+'</div><div class="radius-custom"><input id="v3Radius" type="number" min="100" max="5000" step="100" value="'+v3.radius+'" aria-label="自定义半径（米）"><span class="muted">米</span>'+v3Btn('应用','radiusCustom','class="ghost"')+'</div></section><div class="cats">'+['全部','公安组织','社会协作','医疗消防','公共服务'].map(c=>v3Btn(c,'category','data-value="'+c+'" class="'+(c===v3.category?'active':'')+'"')).join('')+'</div>';
- [...new Set(people.map(p=>p.unit))].forEach(unit=>{const ps=people.filter(p=>p.unit===unit);body+='<section class="group"><div class="group-head"><b>'+unit+'</b><span class="muted">'+ps.length+'人 · '+(ps[0].distance===undefined?'组织关联':ps[0].distance+'m关联点')+'</span></div>'+ps.map(p=>'<label class="person '+(v3.selected.has(p.id)?'chosen ':'')+(!p.ready?'off':'')+'"><input type="checkbox" data-v3-person="'+p.id+'" '+(v3.selected.has(p.id)?'checked ':'')+(!p.ready?'disabled':'')+'><span class="avatar">'+p.name[0]+'</span><span class="person-info"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="person-side">'+v3Tag(!p.ready?'今日不上岗':p.unconfirmed?'上岗待确认':'已确认在岗',!p.ready?'gray':p.unconfirmed?'amber':'')+'</span></label>').join('')+'</section>';});
- fac.forEach(f=>{body+='<section class="box"><div class="topline"><b>'+f.name+'</b>'+v3Tag(f.type)+'</div><div class="event-address">'+f.description+'</div><div class="topline"><span class="muted">设施位置 · '+f.distance+'m（示意）</span>'+v3Btn('地图查看','facility','data-value="'+f.id+'"')+'</div></section>';});
+function v3Resources(){v3DrawRadius();const people=v3Candidates().filter(p=>v3.category==='全部'||v3.category===p.type);const fac=V3_FACILITIES.filter(p=>p.distance<=v3.radius&&(v3.category==='全部'||v3.category===p.type));let body=v3EventCard()+'<section class="box"><div class="topline"><h3>检索范围</h3><b style="color:#ff8fa2">'+(v3.radius/1000)+' km</b></div><div class="radius-presets">'+[500,1000,1500,2000,3000,5000].map(n=>v3Btn(n<1000?'500m':n/1000+'km','radius','data-value="'+n+'" class="'+(v3.radius===n?'selected':'')+'"')).join('')+'</div><div class="radius-custom"><input id="v3Radius" type="number" min="100" max="5000" step="100" value="'+v3.radius+'" aria-label="自定义半径（米）"><span class="muted">米</span>'+v3Btn('应用','radiusCustom','class="ghost"')+'</div></section><div class="cats">'+['全部','公安组织','社会协作','医疗消防','公共服务'].map(c=>v3Btn(c,'category','data-value="'+c+'" class="'+(c===v3.category?'active':'')+'"')).join('')+'</div>';
+ [...new Set(people.map(p=>p.unit))].forEach(unit=>{
+  const ps=people.filter(p=>p.unit===unit),isRecorder=unit==='5G执法记录仪';
+  body+='<section class="group"><div class="group-head"><b>'+unit+'</b><span class="muted">'+(isRecorder?ps.length+'台 · 在线':ps.length+'人')+'</span></div>'+ps.map(p=>{
+   const distance=p.distance<1000?p.distance+'m':(Math.round(p.distance/100)/10).toFixed(1)+'km';
+   return '<label class="person '+(v3.selected.has(p.id)?'chosen ':'')+(!p.ready?'off':'')+'"><input type="checkbox" data-v3-person="'+p.id+'" '+(v3.selected.has(p.id)?'checked ':'')+(!p.ready?'disabled':'')+'><span class="avatar">'+p.name[0]+'</span><span class="person-info"><b>'+p.name+'</b><small>'+p.role+'</small></span><span class="person-side">'+v3Tag(!p.ready?'今日不上岗':p.unconfirmed?'上岗待确认':'已确认在岗',!p.ready?'gray':p.unconfirmed?'amber':'')+'<small>距事件 '+distance+'</small></span></label>';
+  }).join('')+'</section>';
+ });
+ fac.forEach(f=>{body+='<section class="box"><div class="topline"><b>'+f.name+'</b>'+v3Tag(f.type)+'</div><div class="event-address">'+f.description+'</div><div class="topline"><span class="muted">设施距离 · '+f.distance+'m</span>'+v3Btn('地图查看','facility','data-value="'+f.id+'"')+'</div></section>';});
  if(!people.length&&!fac.length)body+='<div class="empty"><b>当前范围暂无此类资源</b>扩大半径，或切换资源分类</div>';
- body+='<details><summary>资源位置与演示口径</summary>姓名、单位和坐标均为虚构演示。半径使用1场景单位=100米换算；人员按单位服务关联点检索，非个人实际位置。公安按属地组织关系列出，独立于地理半径。医疗消防设施仅供机构查询。</details>';
+ body+='<div class="muted">距离按当前事件关联点计算，人员状态以在岗确认为准。</div>';
  v3Shell('resources','周边资源检索',body,'<div><span class="count">'+v3.selected.size+'</span><span class="muted"> 名已选</span></div>'+v3Btn('清空','clear','class="ghost"')+v3Btn('下一步 · 填写调度 →','compose','class="primary" '+(!v3.selected.size?'disabled':'')));}
 function v3KeepDraft(){const f=v3Panel.querySelector('#v3Form');if(!f)return;for(const [k,val]of new FormData(f))if(typeof val==='string')v3.draft[k]=val;}
 function v3Compose(step=1){if(!v3.selected.size){v3.notice='请先勾选需要参与的接收人。';v3Resources();return;}v3.step=step;const ps=V3_PEOPLE.filter(p=>v3.selected.has(p.id)&&p.ready);const d=v3.draft;let body='<div class="steps"><span class="'+(step===1?'active':'')+'">01 填写事项</span><span class="'+(step===2?'active':'')+'">02 核对下发</span></div>';
@@ -7839,7 +7851,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
     node.add(ring);
 
     const lb = makeLabel(name, {
-      height: 3.2, fontSize: 20, color: '#d6f4ff', bg: 'rgba(6,26,50,0.84)', border: 'rgba(110,190,230,0.45)',
+      height: 3.2, fontSize: 20, color: st.text || st.color || '#d6f4ff', bg: 'rgba(6,26,50,0.84)', border: st.border || st.color || 'rgba(110,190,230,0.45)',
       weight: 600, padX: 10, padY: 6
     });
     lb.position.set(0, stemH + (small ? 2.0 : 2.5), 0);
@@ -8206,7 +8218,7 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
   const OV_PLACE_KEYS = OV_PLACE_DEFS.map(function (d) { return d.key; });
   const OV_STATE = {
     school: false, hospital: false, police: true, post: true, gov: false, hotel: false,
-    road: true, block: true, centerLabel: false, poiCheck: false, community: true, station: true,
+    road: true, block: true, centerLabel: false, poiCheck: false, community: true, station: false,
     force: false, alarm: true, warn: true, video: false, emergency: true
   };
   /* v25：总体态势与辖区管理共用同一套 L1 图层状态，社区板块、辖区面及密集楼群不再被总体态势单独关闭 */
@@ -8467,11 +8479,13 @@ window.__debug = { L1: L1, L2: L2, L3: L3, DATA: DATA, state: state, goLevel: go
 
   /* ---------- 9. 图例 ---------- */
   function ovLg(color, text, round) {
-    return '<span class="lg"><em class="' + (round ? 'rnd' : '') + '" style="background:' + color + ';box-shadow:0 0 8px ' + color + '"></em>' + text + '</span>';
+    return '<span class="lg" style="color:' + color + '"><em class="' + (round ? 'rnd' : '') + '" style="background:' + color + ';box-shadow:0 0 8px ' + color + '"></em>' + text + '</span>';
   }
   function ovLegendHTML() {
-    return ovLg('#9fb8ff', '场所') + ovLg('#5fe0b8', '警力', true) + ovLg('#ff7a5c', '警情', true) +
-           ovLg('#ffb347', '预警', true) + ovLg('#7fe6ff', '视频', true);
+    return ovLg('#42c8ff', '派出所') + ovLg('#38e1ff', '警务站') +
+      ovLg('#ffd166', '学校') + ovLg('#ff8fa3', '医院') + ovLg('#b9a8ff', '政府') +
+      ovLg('#ff9f43', '酒店') + ovLg('#5fe0b8', '警员', true) +
+      ovLg('#ff6b6b', '警情', true) + ovLg('#ffb347', '预警', true) + ovLg('#8fb8ff', '视频', true);
   }
 
   /* ---------- 10. 数字滚动 ---------- */
